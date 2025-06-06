@@ -4,7 +4,15 @@
 \alias{gather}
 \title{Collect raster data for each site}
 \usage{
-gather(site = NULL, pattern = "", update = TRUE, check = FALSE, field = FALSE)
+gather(
+  site = NULL,
+  pattern = "",
+  update = TRUE,
+  check = FALSE,
+  field = FALSE,
+  local = FALSE,
+  comment = NULL
+)
 }
 \arguments{
 \item{site}{One or more site names, using 3 letter abbreviation. Default = all sites.}
@@ -26,6 +34,10 @@ cache or process anything}
 
 \item{field}{If TRUE, download and process the field transects if they don't already exist.
 The shapefile is downloaded for reference, and a raster corresponding to \code{standard} is created.}
+
+\item{local}{If TRUE, run locally; otherwise, spawn a batch run on Unity}
+
+\item{comment}{Optional slurmcollie comment}
 }
 \description{
 Clip to site boundary, resample and align to standard resolution. Data will be copied from various source
@@ -81,6 +93,12 @@ orthophoto, with 8 cm resolution.
 Note that adding to an existing stack using a different standard will lead to sorrow. \strong{BEST
 PRACTICE}: don't change the standards in \code{standards.txt}; if you must change them, clear the
 flights/ directory and rerun.
+
+If you're reading from the Google Drive or SFTP, you'll need a cache. Best to put this on the
+Unity \strong{scratch drive}. Create it with \verb{ws_allocate cache 30} in the Unity shell. You can extend
+the scratch drive (up to 5 times) with \verb{ws_extend cache 30}. When you're done with it, be polite
+and release it with \verb{ws_release cache}. You'll need to point to the cache in \verb{~/pars.yml}, under
+\verb{scratchdir:}.
 
 Note that initial runs with Google Drive in a session open the browser for authentication or wait
 for input from the console, so don't run blindly when using the Google Drive
