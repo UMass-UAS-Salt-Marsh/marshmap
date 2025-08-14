@@ -5,8 +5,8 @@
 \title{Fit models}
 \usage{
 do_fit(
+  fitid,
   sites,
-  datafile,
   name,
   method = "rf",
   vars = NULL,
@@ -21,6 +21,8 @@ do_fit(
 )
 }
 \arguments{
+\item{fitid}{Fit id in the fits database}
+
 \item{sites}{Data frame with \code{site} (3 letter code), \code{site_name} (long name), and
 \code{datafile} (resolved path and filename of datafile). Sites, paths, and filenames
 are vetted by fit - there's no checking here.}
