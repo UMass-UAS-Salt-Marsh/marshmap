@@ -185,3 +185,25 @@ field_from_raster <- function(site) {
    names(x) <- tolower(names(x))
    x[, c('year', 'poly', 'subclass', 'cells')]
 }
+
+
+
+#' Count field polys by subclass and site
+#'
+#' Quick and dirty: a table with subclass in rows, site in columns, and the number of polys
+#' (points, lines, and polygons) across all years in each cell, with totals. Reads raw shapes,
+#' so no buffering is done or needed.
+#'
+#' @param file GeoPackage with raw field data for all sites
+#' @returns A table of poly counts
+#' @importFrom sf st_read st_layers st_drop_geometry
+#' @export
+
+
+fieldsites <- function(file = 'C:/Work/saltmarsh/data/all_EPA_field/shapes_output.gpkg') {
+
+
+   x <- do.call(rbind, lapply(st_layers(file)$name, function(l)
+      st_drop_geometry(st_read(file, l, quiet = TRUE))[, c('Site', 'Subclass')]))  # site and subclass from every layer
+   addmargins(table(subclass = x$Subclass, site = toupper(x$Site)))
+}
