@@ -23,6 +23,7 @@ export(do_unet_prep_map)
 export(do_upscale_more)
 export(draw_patches)
 export(fieldinfo)
+export(fieldsites)
 export(find_orthos)
 export(fit)
 export(fit_finish)
@@ -153,6 +154,7 @@ importFrom(sf,
   st_coordinates,
   st_crop,
   st_crs,
+  st_drop_geometry,
   st_geometry,
   st_geometry_type,
   st_intersection,
@@ -241,6 +243,7 @@ importFrom(terra,
   res,
   resample,
   setValues,
+  spatSample,
   stretch,
   subst,
   values,
