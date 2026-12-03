@@ -44,6 +44,7 @@
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/field_from_gpkg.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/field_from_raster.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/fieldinfo.html</loc></url>
+<url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/fieldsites.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/filter_db.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/find_orthos.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/fit.html</loc></url>
@@ -92,6 +93,7 @@
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/read_vector.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/refit.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/resolve_dir.html</loc></url>
+<url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/robust_stretch.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/sample.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/sample_finish.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/sample_freq.html</loc></url>

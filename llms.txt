@@ -252,6 +252,8 @@ These functions report data and model status.
   : Summarize orthos at a single site
 - [`fieldinfo()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/fieldinfo.md)
   : Summarize number of field-sampled polys and pixels by class and year
+- [`fieldsites()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/fieldsites.md)
+  : Count field polys by subclass and site
 - [`sampleinfo()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/sampleinfo.md)
   : Give summary of sample data file
 - [`compare()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/compare.md)
