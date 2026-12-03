@@ -22,16 +22,16 @@ screen_filter <- function(input, output, session) {
       suppressWarnings(tryCatch({
          sel <- sel & (grepl(input$filter, session$userData$db$name, ignore.case = TRUE) |
                           grepl(input$filter, session$userData$db$portable, ignore.case = TRUE))   #    apply filter - now we have our complete list of images for this site
-      },    
+         removeNotification('regex_error', session = session)                                     #    regex is good now, so clear any error toast
+      },
       error = function(cond) {
-         showModal(modalDialog(
-            title = 'Error', 
-            paste0('Error in regular expression: ', input$filter),
-            footer = modalButton('OK'),
-            easyClose = TRUE
-         ))  
+         showNotification(paste0('Invalid regular expression: ', input$filter),
+                          id = 'regex_error', type = 'error', duration = 3,
+                          session = session)                                                      #    toast (reusing id so they don't stack up while typing)
          return()
       }))
+   else
+      removeNotification('regex_error', session = session)
    
    session$userData$sel <- (1:length(session$userData$db$name))[sel]                               #    indices of selected files in database
 }
