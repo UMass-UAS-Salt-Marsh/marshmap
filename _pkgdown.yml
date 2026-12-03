@@ -35,6 +35,7 @@ reference:
   - importance
   - flightinfo
   - fieldinfo
+  - fieldsites
   - sampleinfo
   - compare
   
