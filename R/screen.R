@@ -22,7 +22,8 @@
 #' `screen` displays the selected image with a red outline indicating the site footprint. 
 #' It includes the following controls:
 #'
-#' - **Site** select the site. All sites listed in pars/sites.txt are included. The full
+#' - **Site** select the site. Sites listed in pars/sites.txt that have a directory in the data
+#'   directory are included. The full
 #'   site name will be displayed, along with the number of scored images, the total number
 #'   of images, and the percent that have been scored.
 #' - **Revisit images**. Normally, images that have been scored or flagged for repair are
@@ -67,6 +68,9 @@ screen <- function(update = FALSE) {
   
   
   sites <- read_pars_table('sites')
+  sites <- sites[dir.exists(file.path(dirname(the$datadir), sites$site)), ]                     # only sites with a directory in data/
+  if(nrow(sites) == 0)
+    stop('No sites from sites.txt have a directory in ', dirname(the$datadir))
   score_choices <- c('unscored', 'rejected', 'poor', 'fair', 'good', 'very good', 'excellent')
   
   img_css <- 'img { width: 100% !important; 

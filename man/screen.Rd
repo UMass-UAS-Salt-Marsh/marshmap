@@ -34,7 +34,8 @@ re-downloaded files without fundamentally changing them.
 \code{screen} displays the selected image with a red outline indicating the site footprint.
 It includes the following controls:
 \itemize{
-\item \strong{Site} select the site. All sites listed in pars/sites.txt are included. The full
+\item \strong{Site} select the site. Sites listed in pars/sites.txt that have a directory in the data
+directory are included. The full
 site name will be displayed, along with the number of scored images, the total number
 of images, and the percent that have been scored.
 \item \strong{Revisit images}. Normally, images that have been scored or flagged for repair are
