@@ -15,6 +15,7 @@ do_gather(
   field,
   field_rasters = FALSE,
   ignore_bad_classes,
+  delete_bad_classes = FALSE,
   replace_ground_truth,
   replace_caches
 )
@@ -72,6 +73,14 @@ do_gather(
   shapefile that don't occur in `classes.txt`. Only use this if you're
   paying careful attention, because bad classes will crash `do_map` down
   the line.
+
+- delete_bad_classes:
+
+  If TRUE, delete ground truth polys with classes that don't occur in
+  `classes.txt`, rather than throwing an error. Deleted classes and poly
+  counts are summarized loudly in the log. Use with care: this silently
+  shrinks your ground truth for the run, so check the log. Can't be used
+  with `ignore_bad_classes`.
 
 - replace_ground_truth:
 

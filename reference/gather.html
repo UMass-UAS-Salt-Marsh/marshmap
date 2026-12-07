@@ -59,6 +59,7 @@ re-processed unless <code>update = TRUE</code> or <code>replace = TRUE</code>.</
 <span>  field <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  field_rasters <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  ignore_bad_classes <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  delete_bad_classes <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  replace_ground_truth <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  replace_caches <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  resources <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -116,6 +117,13 @@ blocks shapefiles, aligned to <code>standard</code>. These are only used for ran
 <dd><p>If TRUE, don't throw an error if there are classes in the ground
 truth shapefile that don't occur in <code>classes.txt</code>. Only use this if you're paying careful
 attention, because bad classes will crash <code>do_map</code> down the line.</p></dd>
+
+
+<dt id="arg-delete-bad-classes">delete_bad_classes<a class="anchor" aria-label="anchor" href="#arg-delete-bad-classes"></a></dt>
+<dd><p>If TRUE, delete ground truth polys with classes that don't occur in
+<code>classes.txt</code>, rather than throwing an error. Deleted classes and poly counts are summarized
+loudly in the log. Use with care: this silently shrinks your ground truth for the run, so
+check the log. Can't be used with <code>ignore_bad_classes</code>.</p></dd>
 
 
 <dt id="arg-replace-ground-truth">replace_ground_truth<a class="anchor" aria-label="anchor" href="#arg-replace-ground-truth"></a></dt>
