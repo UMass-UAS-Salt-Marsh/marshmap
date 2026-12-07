@@ -116,6 +116,10 @@
 #' @param ignore_bad_classes If TRUE, don't throw an error if there are classes in the ground
 #'    truth shapefile that don't occur in `classes.txt`. Only use this if you're paying careful
 #'    attention, because bad classes will crash `do_map` down the line.
+#' @param delete_bad_classes If TRUE, delete ground truth polys with classes that don't occur in
+#'    `classes.txt`, rather than throwing an error. Deleted classes and poly counts are summarized
+#'    loudly in the log. Use with care: this silently shrinks your ground truth for the run, so
+#'    check the log. Can't be used with `ignore_bad_classes`.
 #' @param replace_ground_truth If TRUE, replace ground truth data
 #' @param replace_caches If TRUE, all cached images (used for `screen`) are replaced
 #' @param resources Slurm launch resources. See \link[slurmcollie]{launch}. These take priority
@@ -131,9 +135,13 @@
 
 gather <- function(site, pattern = '', 
                    update = TRUE, check = FALSE, drone = TRUE, field = TRUE,
-                   field_rasters = FALSE, ignore_bad_classes = FALSE,
+                   field_rasters = FALSE, ignore_bad_classes = FALSE, delete_bad_classes = FALSE,
                    replace_ground_truth = FALSE, replace_caches = FALSE, 
                    resources = NULL, local = FALSE, trap = TRUE, comment = NULL) {
+   
+   
+   if(ignore_bad_classes & delete_bad_classes)
+      stop('Use ignore_bad_classes or delete_bad_classes, not both')
    
    
    if(!check)                                         # make sure scratch directory exists if we're going to use it
@@ -156,6 +164,7 @@ gather <- function(site, pattern = '',
           moreargs = list(pattern = pattern, update = update, check = check, drone = drone,
                           field = field, field_rasters = field_rasters,
                           ignore_bad_classes = ignore_bad_classes,
+                          delete_bad_classes = delete_bad_classes,
                           replace_ground_truth = replace_ground_truth,
                           replace_caches = replace_caches), 
           finish = 'gather_finish',

@@ -31,6 +31,10 @@
 #' @param ignore_bad_classes If TRUE, don't throw an error if there are classes in the ground
 #'    truth shapefile that don't occur in `classes.txt`. Only use this if you're paying careful
 #'    attention, because bad classes will crash `do_map` down the line.
+#' @param delete_bad_classes If TRUE, delete ground truth polys with classes that don't occur in
+#'    `classes.txt`, rather than throwing an error. Deleted classes and poly counts are summarized
+#'    loudly in the log. Use with care: this silently shrinks your ground truth for the run, so
+#'    check the log. Can't be used with `ignore_bad_classes`.
 #' @param replace_ground_truth If TRUE, replace ground truth data
 #' @param replace_caches If TRUE, all cached images (used for `screen`) are replaced
 #' @importFrom terra project rast crs writeRaster mask crop resample rasterize vect datatype
@@ -46,7 +50,7 @@
 
 do_gather <- function(site, pattern = '', 
                       update, check, drone = TRUE, field, field_rasters = FALSE,
-                      ignore_bad_classes, replace_ground_truth, replace_caches) {
+                      ignore_bad_classes, delete_bad_classes = FALSE, replace_ground_truth, replace_caches) {
    
    
    shuffle <- function(x)                                                           # provide shuffled validation indices stratified by subclasses x
@@ -289,7 +293,20 @@ do_gather <- function(site, pattern = '',
                u <- sort(unique(shp$subclass))
                bad <- u[!u %in% read_pars_table('classes')$subclass]
                if(length(bad) > 0) {
-                  if(ignore_bad_classes)
+                  if(delete_bad_classes) {                                          #          delete polys with bad classes, loudly
+                     drop <- shp$subclass %in% bad
+                     n <- table(shp$subclass[drop])
+                     message('\n*****************************************************************************')
+                     message('***** DELETING ', sum(drop), ' of ', nrow(shp), ' ground truth polys for site ', 
+                             toupper(sites$site[i]), ' with bad classes (delete_bad_classes = TRUE):')
+                     for(k in names(n))
+                        message('*****    subclass ', k, ': ', n[[k]], ' poly', ifelse(n[[k]] == 1, '', 's'))
+                     message('*****************************************************************************\n')
+                     shp <- shp[!drop, ]
+                     if(nrow(shp) == 0)
+                        stop('All ground truth polys for site ', sites$site[i], ' had bad classes; nothing left')
+                  }
+                  else if(ignore_bad_classes)
                      message('***** Ground truth shapefile has bad classes ', paste(bad, collapse = ', '))
                   else
                      stop('Ground truth shapefile has bad classes ', paste(bad, collapse = ', '))

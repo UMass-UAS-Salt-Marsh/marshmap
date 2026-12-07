@@ -13,6 +13,7 @@ do_gather(
   field,
   field_rasters = FALSE,
   ignore_bad_classes,
+  delete_bad_classes = FALSE,
   replace_ground_truth,
   replace_caches
 )
@@ -47,6 +48,11 @@ erased for the transects raster. Only used for random forest models.}
 \item{ignore_bad_classes}{If TRUE, don't throw an error if there are classes in the ground
 truth shapefile that don't occur in \code{classes.txt}. Only use this if you're paying careful
 attention, because bad classes will crash \code{do_map} down the line.}
+
+\item{delete_bad_classes}{If TRUE, delete ground truth polys with classes that don't occur in
+\code{classes.txt}, rather than throwing an error. Deleted classes and poly counts are summarized
+loudly in the log. Use with care: this silently shrinks your ground truth for the run, so
+check the log. Can't be used with \code{ignore_bad_classes}.}
 
 \item{replace_ground_truth}{If TRUE, replace ground truth data}
 
