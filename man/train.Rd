@@ -22,7 +22,7 @@ must be run after changing any of these parameters. The \code{model} file must c
 following:
 \itemize{
 \item site: the three-letter site code
-\item years: the year(s) of field data to fit
+\item years: the year(s) of field data to fit, or \code{all} to use all years
 \item orthos: file names of all orthophotos to include
 \item patch: size in pixels
 \item depth: number of of downsampling stages

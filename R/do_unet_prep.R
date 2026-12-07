@@ -4,7 +4,7 @@
 #' 
 #' @param model The model name, which is also the name of a `.yml` parameter file in `<pars>/unet/` 
 #'    This file must contain the following:
-#'    - years: the year(s) of field data to fit
+#'    - years: the year(s) of field data to fit, or `all` to use all years
 #'    - orthos: file names of all orthophotos to include
 #'    - patch: size in pixels
 #'    - depth: number of of downsampling stages

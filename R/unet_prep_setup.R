@@ -40,10 +40,12 @@ unet_prep_setup <- function(config) {
 
 
    transects <- transects[transects$subclass %in% config$classes, ]           # filter to target classes
-   if(!is.null(transects$year))
+   all_years <- identical(tolower(as.character(config$years)), 'all')         # years: all uses every year
+   if(!all_years && !is.null(transects$year))
       transects <- transects[transects$year %in% config$years, ]              # and to years (if column exists)
    transects <- overlaps(transects, 'subclass', all = TRUE)                   # remove overlapping polys, whether or not they agree
-   message(nrow(transects), ' polys in transects for classes ', paste(config$classes, collapse = ', '), ' in ', paste(config$years, collapse = ', '))
+   message(nrow(transects), ' polys in transects for classes ', paste(config$classes, collapse = ', '), ' in ',
+           ifelse(all_years, 'all years', paste(config$years, collapse = ', ')))
    if(nrow(transects) == 0)
       stop('No transect data for these classes')
 

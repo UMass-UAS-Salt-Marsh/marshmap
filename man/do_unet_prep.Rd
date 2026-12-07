@@ -10,7 +10,7 @@ do_unet_prep(model, save_gis)
 \item{model}{The model name, which is also the name of a \code{.yml} parameter file in \verb{<pars>/unet/}
 This file must contain the following:
 \itemize{
-\item years: the year(s) of field data to fit
+\item years: the year(s) of field data to fit, or \code{all} to use all years
 \item orthos: file names of all orthophotos to include
 \item patch: size in pixels
 \item depth: number of of downsampling stages

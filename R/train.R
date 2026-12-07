@@ -7,7 +7,7 @@
 #'    must be run after changing any of these parameters. The `model` file must contain the 
 #'    following:
 #'    - site: the three-letter site code
-#'    - years: the year(s) of field data to fit
+#'    - years: the year(s) of field data to fit, or `all` to use all years
 #'    - orthos: file names of all orthophotos to include
 #'    - patch: size in pixels
 #'    - depth: number of of downsampling stages
