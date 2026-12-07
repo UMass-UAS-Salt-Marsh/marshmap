@@ -13,8 +13,9 @@
 unet_build_input_stack <- function(config) {
    
    
-   # Helper: Normalize raster to 0-1 by quantiles
-   unet_normalize_band <- function(r, lower = 0.02, upper = 0.98) {
+   # Helper: Trimmed range rescale to 0-1. Values at the lower and upper quantiles map to 0 and 1;
+   # values outside are clamped, so a few outlier pixels don't squash the rest of the band
+   unet_trim_rescale_band <- function(r, lower = 0.02, upper = 0.98) {
       vals <- values(r, na.rm = TRUE)
       q_lower <- quantile(vals, lower, na.rm = TRUE)
       q_upper <- quantile(vals, upper, na.rm = TRUE)
@@ -38,21 +39,6 @@ unet_build_input_stack <- function(config) {
    }
    
    
-   # Helper: Range rescale
-   unet_range_rescale_band <- function(r) {
-      r_min <- global(r, 'min', na.rm = TRUE)[[1]]
-      r_max <- global(r, 'max', na.rm = TRUE)[[1]]
-      
-      # Handle constant bands
-      if (abs(r_max - r_min) < 1e-10) {
-         return(r * 0 + 0.5)
-      }
-      
-      r_norm <- (r - r_min) / (r_max - r_min)
-      return(r_norm)
-   }
-   
-   
    z <- NULL
    for(i in seq_along(config$orthos)) {                                       # for each ortho,
       x <- rast(file.path(config$fpath, config$orthos[i]))                    #    read it
@@ -72,20 +58,20 @@ unet_build_input_stack <- function(config) {
              'image' = {                                                      #    if it's an image,
                 q <- NULL
                 for(j in seq_len(config$bands[i]))  
-                   q <- c(q, unet_range_rescale_band(x[[j]]))                 #       range-rescale each band
+                   q <- c(q, unet_trim_rescale_band(x[[j]]))                 #       trimmed range-rescale each band
                 if(config$bands[i] == 3)                                      #       and name bands
                    names(q) <- c('red', 'green', 'blue')
                 else
                    names(q) <- c('blue', 'green', 'red',  'nir', 'red_edge')
                 z <- c(z, q)
              },                
-             'ndvi'   = z <- c(z, ndvi = unet_range_rescale_band(x)),
-             'ndwi'   = z <- c(z, ndwi = unet_range_rescale_band(x)),
-             'ndre'   = z <- c(z, ndre = unet_range_rescale_band(x)),
-             'dem'    = z <- c(z, dem  = unet_range_rescale_band(x)),
+             'ndvi'   = z <- c(z, ndvi = unet_trim_rescale_band(x)),
+             'ndwi'   = z <- c(z, ndwi = unet_trim_rescale_band(x)),
+             'ndre'   = z <- c(z, ndre = unet_trim_rescale_band(x)),
+             'dem'    = z <- c(z, dem  = unet_trim_rescale_band(x)),
              'scalar' = {                                                      #    any other 1-band derived layer (NDWIg, mean, sd, etc.)
                 nm <- tolower(sub('.*__(.+)\\.tif$', '\\1', config$orthos[i]))
-                z <- c(z, setNames(list(unet_range_rescale_band(x[[1]])), nm))
+                z <- c(z, setNames(list(unet_trim_rescale_band(x[[1]])), nm))
              }
       )
    }

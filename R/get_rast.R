@@ -23,11 +23,10 @@ get_rast <- function(name) {
    
    x <- rast(name)
    type <- datatype(x, bylyr = FALSE)                                   # get datatype
-   missing <- get_NAflag(x)                                             # get NAflag if there is one
-   
-   if(is.na(missing)) {                                                 # if NAflag isn't set,
-      missing <- assessType(datatype(x, bylyr = FALSE))$noDataValue     #    set it based on data type
-      x <- subst(x, from = missing, to = NA, NAflag = missing, 
+   missing <- get_NAflag(x)                                             # NAflag if there is one, else the default for the data type
+
+   if(all(is.na(NAflag(x)))) {                                          # if NAflag isn't set in the file (don't test missing--get_NAflag never returns NA),
+      x <- subst(x, from = missing, to = NA, NAflag = missing,
                  datatype = datatype(x, bylyr = FALSE))                 #    and replace missing values with NA
    }
    
