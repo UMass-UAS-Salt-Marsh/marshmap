@@ -36,8 +36,9 @@ db_purge <- function(which, db_name, id_name, rows, failed, undo) {
    # -------- helper functions --------
    
    running <- function(x) {                                                               # --- TRUE for ids that are still running
-      z <- suppressMessages(info(list(callerid = x), columns = c('callerid', 'status'),
-                                 table = FALSE, summary = FALSE))
+      if(length(x) == 0) return(logical(0))
+      z <- suppressMessages(info('all', cols = c('callerid', 'status'),                    #    get all jobs and match ids exactly here, as
+                                 table = FALSE, summary = FALSE))                         #    info's regex filter would match 12 to 112, 120...
       if(is.null(z)) return(rep(FALSE, length(x)))
       x %in% z$callerid[z$status %in% c('pending', 'queued', 'running')]
    }

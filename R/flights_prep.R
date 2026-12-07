@@ -24,6 +24,11 @@ flights_prep <- function(site, replace_caches = FALSE, cache = TRUE) {
    
    message('\nRunning flights_prep...')
    
+   lock <- file.path(resolve_dir(the$reportsdir, site), 'all_missing',
+                     paste0('flights_prep_', toupper(site), '.lock'))
+   flights_prep_lock(lock, site)                                              # only one flights_prep per site at a time
+   on.exit(unlink(lock, recursive = TRUE), add = TRUE)
+   
    db <- build_flights_db(site)                                               # update flights database
    
    dir <- resolve_dir(the$flightsdir, site)
@@ -48,12 +53,15 @@ flights_prep <- function(site, replace_caches = FALSE, cache = TRUE) {
          
          x <- rast(file.path(dir, db$db$name[i]))[[1]]                        #       read raster (* we assume NAs are shared across all bands)
          if(i == 1) {                                                         #       if first one,
-            fp <- mask(setValues(x, 1), footprint)                            #          footprint (1 inside, NA in border)
+            footprint <- match_vect(footprint, x, paste0(toupper(site), '_footprint'), 
+                                    db$db$name[i])                            #          projections must match (fatal if not)
+            fp <- strict_crs(mask(setValues(x, 1), footprint))                #          footprint (1 inside, NA in border)
             inside <- as.numeric(global(fp, 'sum', na.rm = TRUE))             #          count of cells in footprint
             border <- as.numeric(global(is.na(fp), 'sum'))                    #          and of cells in border
             all_miss <- setValues(x, 0)                                       #          create missing raster
          }
          
+         check_crs(x, all_miss, db$db$name[i], db$db$name[1])                 #       all orthos must share a projection (fatal if not)
          if(!compareGeom(x, all_miss, stopOnError = FALSE))                   #       if extents don't match (floating-point alignment artifact),
             x <- resample(x, all_miss, method = 'near')                      #          snap to all_miss grid
          all_miss <- all_miss + is.na(x)                                      #       and count missing
@@ -69,7 +77,7 @@ flights_prep <- function(site, replace_caches = FALSE, cache = TRUE) {
       db$db$missing_filestamp[update] <- now()                                # update missing_filestamp
       
       rd <- resolve_dir(the$reportsdir, site)
-      all_miss <- mask(all_miss, footprint)
+      all_miss <- strict_crs(mask(all_miss, footprint))
       am <- file.path(rd, 'all_missing', paste0('all_miss_', toupper(site)))
       
       writeRaster(all_miss, paste0(am, '000.tif'), overwrite = TRUE,
@@ -90,4 +98,37 @@ flights_prep <- function(site, replace_caches = FALSE, cache = TRUE) {
    
    if(cache)
       flights_cache(site, replace_caches = replace_caches)                    # cache missing or outdated ortho images for screen
+}
+
+
+
+#' Take the per-site lock for flights_prep, or stop
+#'
+#' `flights_prep` writes fixed-name temporary files (`all_miss_<SITE>000.tif`), so two runs for
+#' the same site at once (e.g., duplicate batch jobs) clobber each other. The lock is a directory,
+#' as `dir.create` is atomic. A lock left by a crashed job must be removed by hand; the error
+#' message says where it is and who made it.
+#'
+#' @param lock Path to the lock directory
+#' @param site Site, for the error message
+#' @keywords internal
+
+
+flights_prep_lock <- function(lock, site) {
+   
+   
+   if(!dir.exists(dirname(lock)))
+      dir.create(dirname(lock), recursive = TRUE)
+   
+   if(!dir.create(lock, showWarnings = FALSE)) {                              # someone else has it
+      info <- file.path(lock, 'owner.txt')
+      who <- if(file.exists(info)) paste(readLines(info, warn = FALSE), collapse = '; ') else 'unknown'
+      stop('flights_prep is already running for site ', site, ' (', who, '). ',
+           'If that job is dead, delete ', lock, ' and try again.', call. = FALSE)
+   }
+   
+   writeLines(paste0('host ', Sys.info()[['nodename']], ', pid ', Sys.getpid(),
+                     ', slurm job ', Sys.getenv('SLURM_JOB_ID', 'none'), ', started ', 
+                     format(Sys.time(), '%Y-%m-%d %H:%M:%S %Z')),
+              file.path(lock, 'owner.txt'))
 }

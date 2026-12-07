@@ -93,6 +93,7 @@ importFrom(dplyr,
 )
 importFrom(gargle,token_fetch)
 importFrom(googledrive,
+  drive_about,
   drive_auth,
   drive_download,
   drive_find,

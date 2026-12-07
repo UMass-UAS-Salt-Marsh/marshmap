@@ -86,9 +86,9 @@ upscale_clone <- function(site, newsite, cellsize) {
    if(!dir.exists(fieldresult))
       dir.create(fieldresult, recursive = TRUE)
    
-   suppressWarnings(transects <-
-                       rasterize(vect(field), standard, 
-                                 field = 'poly')$poly |>                   # convert it to raster populated with unique poly id
+   transects <- strict_crs(
+                       rasterize(match_vect(vect(field), standard, basename(field), 'standard'),
+                                 standard, field = 'poly')$poly |>         # convert it to raster populated with unique poly id (projections must match)
                        writeRaster(file.path(fieldresult, 'transects.tif'), 
                                    overwrite = TRUE, datatype = type, 
                                    NAflag = missing))

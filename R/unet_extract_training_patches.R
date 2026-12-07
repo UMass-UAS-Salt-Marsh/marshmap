@@ -19,8 +19,9 @@ unet_extract_training_patches <- function(input_stack, transects, train_ids, val
                                           patch = 256, overlap = 0.5, 
                                           classes,
                                           class_mapping) {
-   
-   
+
+
+   check_crs(transects, input_stack, 'transects', 'input stack')                   # projections must match (fatal if not)
    ext <- ext(input_stack)
    rez <- res(input_stack)[1]
    patch_size_m <- patch * rez

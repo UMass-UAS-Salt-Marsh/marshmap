@@ -44,6 +44,7 @@ flights_cache <- function(site, replace_caches = FALSE) {
    
    for(f in files) {                                                    # for each file,
       data <- rast(file.path(dir, f))                                   #    read raster
+      check_crs(footprint, data, basename(footfile), f)                 #    projections must match (fatal if not)
       
       if(x$sensor[match(f, x$name)] == 'mica')                          #    reverse RGB order for Mica
          rgb <- 3:1

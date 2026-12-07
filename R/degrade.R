@@ -101,9 +101,9 @@ degrade_folds <- function(config, folds = NULL) {
 degrade_pinned_weights <- function(input_stack, transects, train_ids, config) {
 
    train <- transects[transects$poly %in% train_ids, ]
-   v     <- terra::vect(train)
+   v     <- match_vect(train, input_stack, 'transects', 'input stack')       # projections must match (fatal if not)
    tmpl  <- terra::crop(input_stack[[1]], terra::ext(v))                      # input grid over the training extent
-   r     <- terra::mask(terra::rasterize(v, tmpl, field = 'subclass'), tmpl)  # drop pixels with no imagery
+   r     <- strict_crs(terra::mask(terra::rasterize(v, tmpl, field = 'subclass'), tmpl))  # drop pixels with no imagery
 
    vals <- terra::values(r)
    vals <- vals[!is.na(vals)]

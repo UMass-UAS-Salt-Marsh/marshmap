@@ -38,7 +38,7 @@
 #' @importFrom lubridate as.duration interval
 #' @importFrom pkgcond suppress_warnings
 #' @importFrom tools file_path_sans_ext
-#' @importFrom googledrive drive_auth
+#' @importFrom googledrive drive_auth drive_about
 #' @importFrom utils packageVersion
 #' @importFrom stats ave
 #' @export
@@ -70,6 +70,7 @@ do_gather <- function(site, pattern = '',
       stop('field_style must be one of old_transects, transects, or plots')
    field_buffer <- if(is.null(the$gather$field_buffer)) 1 else the$gather$field_buffer
    target_crs <- if(is.null(the$gather$crs)) 'EPSG:26986' else the$gather$crs        # target projection for all results
+   check_target_crs(target_crs)                                                     #    must be EPSG:26986 or EPSG:6491
    message('Target projection is ', target_crs, '; field style is ', field_style)
    if(any(is.na(sites$site_name)))                                                  # check for missing sites
       stop('Bad site names: ', paste(site[is.na(sites$site_name)], collapse = ', '))
@@ -83,8 +84,17 @@ do_gather <- function(site, pattern = '',
       !dir.exists(the$cachedir))                                                    #    make sure cache directory exists if needed
       dir.create(the$cachedir, recursive = TRUE)
    
-   if(the$gather$sourcedrive == 'google')                                           #    authorize Google Drive if need be
-      drive_auth(token = readRDS('~/.google_auth/google_drive_token.RDS'))
+   if(the$gather$sourcedrive == 'google') {                                         #    authorize Google Drive if need be
+      tfile <- '~/.google_auth/google_drive_token.RDS'
+      if(!file.exists(tfile))
+         stop('Google Drive token ', tfile, ' not found. Run set_up_google_drive() in an interactive session.')
+      drive_auth(token = readRDS(tfile))
+      ok <- tryCatch({suppressWarnings(drive_about()); TRUE},                       #    a stale token only warns, so make a real call to be sure
+                     error = function(e) conditionMessage(e))
+      if(!isTRUE(ok))
+         stop('Google Drive authorization failed (token may be expired or revoked). ',
+              'Run set_up_google_drive() in an interactive session to renew it.\n', ok)
+   }
    
    
    if(check)
@@ -213,13 +223,14 @@ do_gather <- function(site, pattern = '',
                g <- suppress_warnings(project(g, target_crs),                       #       reproject it to target projection
                                       pattern = dumb_warning, class = 'warning')
             }
-            suppress_warnings({
+            fv <- match_vect(footprint, g, 'footprint', paste('standard', basename(std)))
+            suppress_warnings(strict_crs({
                g |>
-                  crop(footprint) |>
-                  mask(footprint) |>
+                  crop(fv) |>
+                  mask(fv) |>
                   writeRaster(std, overwrite = TRUE,
                               datatype = r$type, NAflag = r$missing)                #    save raster
-            },
+            }),
             pattern = dumb_warning, class = 'warning')                              #    resample, crop, mask, and write to result directory
          }
 
@@ -227,6 +238,8 @@ do_gather <- function(site, pattern = '',
          standard <- r$rast
          type <- r$type
          missing <- r$missing                                                       #    *** these are fucking mess. Need to rethink how I do them--they won't be right for transects or blocks
+         check_crs(standard, target_crs, paste('standard', std), 'target projection') #    an old standard in the wrong projection is fatal
+         fv <- match_vect(footprint, standard, 'footprint', 'standard')              #    footprint as SpatVector with standard's exact CRS
       }
 
 
@@ -303,13 +316,13 @@ do_gather <- function(site, pattern = '',
                if(field_rasters) {                                                  #       if making field rasters (random forest only),
                   shp <- overlaps(shp, 'subclass', all = FALSE)                     #          remove unequal overlaps for raster transects (all years) ----
 
-                  suppress_warnings(transects <-                                    #          mask gives a bogus warning that CRS do not match
-                                       rasterize(shp, standard,
-                                                 field = 'poly')$poly |>            #          convert it to raster populated with unique poly id
-                                       crop(footprint) |>                           #          crop, mask, and write
-                                       mask(footprint) |>
-                                       writeRaster(file.path(fd, 'transects.tif'), overwrite = TRUE,
-                                                   datatype = type, NAflag = missing))
+                  transects <- strict_crs(
+                     rasterize(match_vect(shp, standard, basename(tname), 'standard'),
+                               standard, field = 'poly')$poly |>                    #          convert it to raster populated with unique poly id
+                        crop(fv) |>                                                 #          crop, mask, and write
+                        mask(fv) |>
+                        writeRaster(file.path(fd, 'transects.tif'), overwrite = TRUE,
+                                    datatype = type, NAflag = missing))
 
                   if(all(is.na(values(transects)))) {
                      message('*** Ground truth data are all missing!!')
@@ -321,7 +334,7 @@ do_gather <- function(site, pattern = '',
       }
 
 
-      bd <- resolve_dir(the$blocksdir, tolower(sites$site[i]))                      #----Read blocks vector files from local drive, correct projection assumed ----
+      bd <- resolve_dir(the$blocksdir, tolower(sites$site[i]))                      #----Read blocks vector files from local drive; projection must match (fatal if not) ----
       if(field_rasters && dir.exists(bd)) {                                         #    if making field rasters and the blocks directory exists, have a look
          
          blocks <- file.path(bd, list.files(bd, pattern = '\\.(shp|gpkg)$',
@@ -334,12 +347,12 @@ do_gather <- function(site, pattern = '',
                   skip <- TRUE
             if(!skip) {                                                             #    if not, process it
                message('Processing blocks file ', block, '...')
-               suppress_warnings(rasterize(vect(block), standard,                    #       mask gives a bogus warning that CRS do not match
-                                           field = 'block')$block |>                 #       convert it to raster
-                                    crop(footprint) |>                               #       crop, mask, and write
-                                    mask(footprint) |>
-                                    writeRaster(gn, overwrite = TRUE,
-                                                datatype = type, NAflag = missing))
+               strict_crs(rasterize(match_vect(vect(block), standard, block, 'standard'),
+                                    standard, field = 'block')$block |>              #       convert it to raster
+                             crop(fv) |>                                             #       crop, mask, and write
+                             mask(fv) |>
+                             writeRaster(gn, overwrite = TRUE,
+                                         datatype = type, NAflag = missing))
             }
          }
       }
@@ -380,13 +393,14 @@ do_gather <- function(site, pattern = '',
          else
             terra::crs(g) <- terra::crs(standard)                                   #    prevent warnings when CRS is but isn't the target (e.g., 20Jun22_OTH_High_SWIR_Ortho.tif)
          
-         suppress_warnings({
+         check_crs(g, standard, j, 'standard')                                      #    belt and suspenders: must match standard now
+         suppress_warnings(strict_crs({
             resample(g, standard, method = 'bilinear', threads = TRUE) |>
-               crop(footprint) |>
-               mask(footprint) |>
+               crop(fv) |>
+               mask(fv) |>
                writeRaster(file.path(rd, basename(j)), overwrite = TRUE, 
                            datatype = type, NAflag = missing)                       #    save raster
-         }, 
+         }), 
          pattern = dumb_warning, class = 'warning')                                 #    resample, crop, mask, and write to result directory
       }
       
