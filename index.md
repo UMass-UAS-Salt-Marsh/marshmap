@@ -23,8 +23,8 @@ This documentation is a work in progress.
 
     # install.packages('pak')
     pak::pak('UMass-UAS-Salt-Marsh/marshmap')
-    pak::pak('UMassCDS/slurmcollie')                                    # a companion package required for running batch jobs on Unity
-    pak::pak('bwcompton/batchtools', ref = 'bwcompton-robust-sbatch')   # while waiting for pull request
+    pak::pak('UMassCDS/slurmcollie')                                     # a companion package required for running batch jobs on Unity
+    pak::pak('mlr-org/batchtools')                                       # while waiting for v >= 0.10.0 on https://cran.r-project.org/web/packages/batchtools/index.html
     pak::pak('ethanplunkett/rasterPrep')
 
 ### Authorize Google Drive
