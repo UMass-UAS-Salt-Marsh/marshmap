@@ -28,7 +28,7 @@ train(
 
   - site: the three-letter site code
 
-  - years: the year(s) of field data to fit
+  - years: the year(s) of field data to fit, or `all` to use all years
 
   - orthos: file names of all orthophotos to include
 
