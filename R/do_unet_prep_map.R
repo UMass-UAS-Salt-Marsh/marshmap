@@ -25,6 +25,7 @@ do_unet_prep_map <- function(model, clip = NULL) {
    MAP_OVERLAP <- if(!is.null(config$mapping_overlap)) config$mapping_overlap else 0.5
    
    config$fpath <- resolve_dir(the$flightsdir, config$site)
+   config$orthos <- unet_ortho_files(config$orthos, config$fpath)            # add missing .tif; all orthos must exist
    config$bands <- unlist(lapply(config$orthos, function(x)
       nlyr(rast(file.path(config$fpath, x)))))
    config$n_channels <- sum(config$bands)
@@ -69,7 +70,8 @@ do_unet_prep_map <- function(model, clip = NULL) {
          else if(!identical(as.integer(prior$patch_size), as.integer(config$patch)))
             reason <- paste0('patch_size changed (', fmt(prior$patch_size),
                              ' -> ', fmt(config$patch), ')')
-         else if(!identical(as.character(unlist(prior$orthos)), as.character(config$orthos)))
+         else if(!identical(sub('(?<!\\.tif)$', '.tif', trimws(as.character(unlist(prior$orthos))), perl = TRUE, ignore.case = TRUE),
+                             as.character(config$orthos)))                   # (older runs may have saved names without .tif)
             reason <- 'orthos list changed'
          else if(!isTRUE(all.equal(prior_clip, current_clip)))
             reason <- 'clip changed'

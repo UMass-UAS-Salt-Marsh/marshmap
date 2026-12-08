@@ -37,6 +37,7 @@ do_unet_map <- function(model, site, fit_result = 'fit01', result,
    
    config <- read_yaml(file.path(the$parsdir, 'unet', paste0(model, '.yml')))
    config$site <- tolower(config$site)                   # we want to use lowercase for site names
+   config$orthos <- unet_ortho_files(config$orthos, resolve_dir(the$flightsdir, config$site))  # add missing .tif; all orthos must exist
    
    if(is.null(config$cv)) config$cv <- 5
    model_dir <- file.path(resolve_dir(the$unetdir, site), model)

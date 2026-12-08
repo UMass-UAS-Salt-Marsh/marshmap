@@ -8,7 +8,7 @@
 #' @param field Name of field to stratify on; use NULL for no stratification
 #' @param count How many groups? You probably want 10.
 #' @returns The modified `sf` object
-#' @importFrom sf st_centroid
+#' @importFrom sf st_centroid st_geometry st_coordinates
 #' @export
 
 
@@ -21,8 +21,8 @@ spatial_holdout <- function(shape, field = 'subclass', count = 10) {
    else
       targets <- sort(unique(shape[[field]]))
    
-   ctrs <- suppressWarnings(st_centroid(shape))$geometry
-   ctrs <- data.frame(t(apply(as.matrix(ctrs), 1, unlist)))                   # x,y of poly centroids
+   ctrs <- suppressWarnings(st_centroid(st_geometry(shape)))                 # poly centroids (st_geometry works whatever the geometry column is called)
+   ctrs <- data.frame(st_coordinates(ctrs)[, 1:2, drop = FALSE])               # x,y of poly centroids
    names(ctrs) <- c('x', 'y')
    ctrs$nw <- ctrs$x - ctrs$y                                                 # northwestness - lower values are closer to NW corner
    ctrs$poly <- shape$poly

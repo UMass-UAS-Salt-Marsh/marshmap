@@ -19,6 +19,7 @@ unet_config_defaults <- function(config) {
 
 
    config$fpath <- resolve_dir(the$flightsdir, config$site)
+   config$orthos <- unet_ortho_files(config$orthos, config$fpath)            # add missing .tif; all orthos must exist
    config$bands <- unlist(lapply(config$orthos, function(x)
       nlyr(rast(file.path(config$fpath, x)))))                                # number of bands for each ortho
    config$n_channels <- sum(config$bands)                                     # total number of channels
