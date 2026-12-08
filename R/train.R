@@ -4,8 +4,8 @@
 #' 
 #' @param model The base name of a `.yml` file in `<pars>/unet/` with model parameters. This
 #'    file contains parameters used in data prep as well as training. Note that `unet_prep` 
-#'    must be run after changing any of these parameters. The `model` file must contain the 
-#'    following:
+#'    must be run after changing any of these parameters. The `model` file may contain the 
+#'    following. Defaults are applied for omitted parameters (see unet_config_defaults.R).
 #'    - site: the three-letter site code
 #'    - years: the year(s) of field data to fit, or `all` to use all years
 #'    - orthos: file names of all orthophotos to include
@@ -22,7 +22,7 @@
 #'    - val: validation polys from `holdout_col`. Use NULL to skip validation, or a vector of 
 #'      the validation polys for the first cross-validation (these will be incremented for
 #'      subsequent validations). For 20% validation holdout, use `val = c(1, 6)`. This will use
-#'      `bypoly01 %in% c(1,6)`` for the first cross-validation, `c(2, 7)` for the second, and so 
+#'      `bypoly01 %in% c(1,6)` for the first cross-validation, `c(2, 7)` for the second, and so 
 #'      on. 
 #'    - test: test polys from `holdout_col`, as with `val`.
 #'    - overlap: Proportion overlap of patches
@@ -34,7 +34,7 @@
 #'    - in_channels Number of input channels (8 for multispectral + NDVI + NDRE + DEM)
 #'    - n_epochs Number of training epochs
 #'    - encoder_name. Pre-trained encoder to use. Choices include `resnet10`, `resnet18`, 
-#'     `resnet34`, `resnet50`, `efficientnet-b0`, and others. The lower `restnet` 
+#'     `resnet34`, `resnet50`, `efficientnet-b0`, and others. The lower `resnet` 
 #'     numbers have fewer parameters, so may be likely to result in more stable training.
 #'    - encoder_weights. `imagenet` start with weights learned on ImageNet (natural images); 
 #'      gives faster convergence, but might bias toward RGB patterns. NULL starts with random 
@@ -78,12 +78,8 @@ train <- function(model, train = 'train', result = NULL, requirecuda = TRUE, res
    resources <- get_resources(resources, list(
       ncpus = 1,
       ngpus = 1,
-      constraint = 'l40s',                               # this can take a long time on alternative GPUs, so stick with l40s unless it queues forever
-      # prefer_gpu = 'l40s',                             # L40S is best, but not worth waiting for
-      # constraint = 'x86_64&[l40s|v100|2080ti]',        # alternative GPUs: V100 or RTX 2080 Ti
-      # exclude = 'gypsum-gpu171',                       # TEMPORARY until it's fixed ***********************************************************
+      constraint = 'v100|l4|2080ti',                     # 2080ti is slower, but lots more available, so less time queueing
       partition.gpu = 'gpu-preempt,gpu',                 # GPUs for training. I'll start with 1, then move to 2; probably not worth using more
-      # partition.gpu = 'gpu',                           # gpu-preempt times out in 4 hours!
       memory = 180,
       walltime = '04:00:00'                              # if setting >4 hrs, exclude gpu-preempt!
    ))

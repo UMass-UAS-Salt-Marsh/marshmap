@@ -123,7 +123,7 @@ degrade_count <- function(model = 'primary_v6', train = 'train', exp = 'degrade'
            '; radius ', radius, ' m; ', length(seeds), ' seeds; pin_weights = ', pin_weights)
 
    resources <- get_resources(resources, list(
-      ncpus = 1, ngpus = 1, constraint = 'l40s',
+      ncpus = 1, ngpus = 1, constraint = 'v100|l4|2080ti',
       partition.gpu = 'gpu-preempt,gpu', memory = 64, walltime = '04:00:00'))
    if(is.null(comment))
       comment <- paste0('degrade count ', model, ' / ', exp)

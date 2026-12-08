@@ -4,8 +4,8 @@
 #' 
 #' @param model The base name of a `.yml` file in `<pars>/unet/` with model parameters. This
 #'    file contains parameters used in data prep as well as training. Note that `unet_prep` 
-#'    must be run after changing any of these parameters. The `model` file must contain the 
-#'    following:
+#'    must be run after changing any of these parameters. The `model` file may contain the 
+#'    following. Defaults are applied for omitted parameters (see unet_config_defaults.R).
 #'    - site: the three-letter site code
 #'    - years: the year(s) of field data to fit, or `all` to use all years
 #'    - orthos: file names of all orthophotos to include
@@ -22,7 +22,7 @@
 #'    - val: validation polys from `holdout_col`. Use NULL to skip validation, or a vector of 
 #'      the validation polys for the first cross-validation (these will be incremented for
 #'      subsequent validations). For 20% validation holdout, use `val = c(1, 6)`. This will use
-#'      `bypoly01 %in% c(1,6)`` for the first cross-validation, `c(2, 7)` for the second, and so 
+#'      `bypoly01 %in% c(1,6)` for the first cross-validation, `c(2, 7)` for the second, and so 
 #'      on. 
 #'    - test: test polys from `holdout_col`, as with `val`.
 #'    - overlap: Proportion overlap of patches
@@ -34,7 +34,7 @@
 #'    - in_channels Number of input channels (8 for multispectral + NDVI + NDRE + DEM)
 #'    - n_epochs Number of training epochs
 #'    - encoder_name. Pre-trained encoder to use. Choices include `resnet10`, `resnet18`, 
-#'     `resnet34`, `resnet50`, `efficientnet-b0`, and others. The lower `restnet` 
+#'     `resnet34`, `resnet50`, `efficientnet-b0`, and others. The lower `resnet` 
 #'     numbers have fewer parameters, so may be likely to result in more stable training.
 #'    - encoder_weights. `imagenet` start with weights learned on ImageNet (natural images); 
 #'      gives faster convergence, but might bias toward RGB patterns. NULL starts with random 

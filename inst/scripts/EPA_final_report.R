@@ -25,3 +25,11 @@ unet_prep('primary_wel', save_gis = TRUE)
 unet_prep('primary_rr', save_gis = TRUE)
 unet_prep('primary_wes', save_gis = TRUE)
 
+
+# train U-Net models
+train('primary_ess')
+train('primary_peg')
+train('primary_wel')
+train('primary_rr')
+train('primary_wes')
+

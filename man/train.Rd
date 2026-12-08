@@ -18,8 +18,8 @@ train(
 \arguments{
 \item{model}{The base name of a \code{.yml} file in \verb{<pars>/unet/} with model parameters. This
 file contains parameters used in data prep as well as training. Note that \code{unet_prep}
-must be run after changing any of these parameters. The \code{model} file must contain the
-following:
+must be run after changing any of these parameters. The \code{model} file may contain the
+following. Defaults are applied for omitted parameters (see unet_config_defaults.R).
 \itemize{
 \item site: the three-letter site code
 \item years: the year(s) of field data to fit, or \code{all} to use all years
@@ -37,7 +37,7 @@ and test.
 \item val: validation polys from \code{holdout_col}. Use NULL to skip validation, or a vector of
 the validation polys for the first cross-validation (these will be incremented for
 subsequent validations). For 20\% validation holdout, use \code{val = c(1, 6)}. This will use
-\verb{bypoly01 \%in\% c(1,6)`` for the first cross-validation, }c(2, 7)` for the second, and so
+\code{bypoly01 \%in\% c(1,6)} for the first cross-validation, \code{c(2, 7)} for the second, and so
 on.
 \item test: test polys from \code{holdout_col}, as with \code{val}.
 \item overlap: Proportion overlap of patches
@@ -52,7 +52,7 @@ in the training phase. The following must be present either in the \code{model} 
 \item in_channels Number of input channels (8 for multispectral + NDVI + NDRE + DEM)
 \item n_epochs Number of training epochs
 \item encoder_name. Pre-trained encoder to use. Choices include \code{resnet10}, \code{resnet18},
-\code{resnet34}, \code{resnet50}, \code{efficientnet-b0}, and others. The lower \code{restnet}
+\code{resnet34}, \code{resnet50}, \code{efficientnet-b0}, and others. The lower \code{resnet}
 numbers have fewer parameters, so may be likely to result in more stable training.
 \item encoder_weights. \code{imagenet} start with weights learned on ImageNet (natural images);
 gives faster convergence, but might bias toward RGB patterns. NULL starts with random
