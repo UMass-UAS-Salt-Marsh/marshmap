@@ -24,7 +24,8 @@ train(
   The base name of a `.yml` file in `<pars>/unet/` with model
   parameters. This file contains parameters used in data prep as well as
   training. Note that `unet_prep` must be run after changing any of
-  these parameters. The `model` file must contain the following:
+  these parameters. The `model` file may contain the following. Defaults
+  are applied for omitted parameters (see unet_config_defaults.R).
 
   - site: the three-letter site code
 
@@ -51,9 +52,8 @@ train(
     validation, or a vector of the validation polys for the first
     cross-validation (these will be incremented for subsequent
     validations). For 20% validation holdout, use `val = c(1, 6)`. This
-    will use
-    ``` bypoly01 %in% c(1,6)`` for the first cross-validation,  ```c(2,
-    7)\` for the second, and so on.
+    will use `bypoly01 %in% c(1,6)` for the first cross-validation,
+    `c(2, 7)` for the second, and so on.
 
   - test: test polys from `holdout_col`, as with `val`.
 
@@ -79,8 +79,8 @@ train(
 
   - encoder_name. Pre-trained encoder to use. Choices include
     `resnet10`, `resnet18`, `resnet34`, `resnet50`, `efficientnet-b0`,
-    and others. The lower `restnet` numbers have fewer parameters, so
-    may be likely to result in more stable training.
+    and others. The lower `resnet` numbers have fewer parameters, so may
+    be likely to result in more stable training.
 
   - encoder_weights. `imagenet` start with weights learned on ImageNet
     (natural images); gives faster convergence, but might bias toward
