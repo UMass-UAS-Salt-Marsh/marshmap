@@ -45,6 +45,28 @@ def corn_probabilities(logits):
     return probs
 
 
+def model_channels(model_names, data_names, n_channels, in_channels, source):
+    """Indices of the model's channels in the data (None = use all), checking the count
+
+    model_names: channel_names from the model config (None for models trained on all channels)
+    data_names: channel_names from the patches' metadata (None for data prepped before use_orthos)
+    """
+    if model_names is None:
+        if n_channels != in_channels:
+            raise ValueError(f"Model expects {in_channels} channels but {source} has {n_channels}")
+        return None
+    if data_names is None:
+        raise ValueError(f"Model was trained on selected channels (use_orthos), but {source} has no "
+                         "channel_names. Rerun the prep for these patches.")
+    missing = [n for n in model_names if n not in data_names]
+    if missing:
+        raise ValueError(f"Channels the model was trained on are missing from {source}: {missing}")
+    idx = [data_names.index(n) for n in model_names]
+    if len(idx) != in_channels:
+        raise ValueError(f"Model expects {in_channels} channels but channel_names selects {len(idx)}")
+    return idx
+
+
 def predict_unet_map(patches_dir, model_weights, config_path, batch_size=64, requirecuda=True):
     """
     Predict on map patches and save probabilities.
@@ -93,7 +115,14 @@ def predict_unet_map(patches_dir, model_weights, config_path, batch_size=64, req
     # Load patches
     patches_path = os.path.join(patches_dir, f'{site}_map_patches.npy')
     print(f'Loading patches from {patches_path}...')
-    patches = np.load(patches_path)                             # (n_patches, H, W, C)
+    patches = np.load(patches_path, mmap_mode='r')              # (n_patches, H, W, C)
+    idx = model_channels(config.get('channel_names'), map_meta.get('channel_names'),
+                         patches.shape[-1], config['in_channels'], patches_path)
+    if idx is None:
+        patches = np.load(patches_path)
+    else:
+        patches = np.ascontiguousarray(patches[..., idx])       # read only the model's channels
+        print(f'  Using {len(idx)} of {len(map_meta["channel_names"])} channels (use_orthos)')
     n_patches = patches.shape[0]
     print(f'  {n_patches} patches, shape {patches.shape}')
 

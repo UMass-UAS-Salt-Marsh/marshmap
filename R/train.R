@@ -52,6 +52,19 @@
 #'    - gradient_clip_max_norm. Prevents exploding gradients by capping gradient magnitude. 
 #'      Range: 0.5 (aggressive clipping) to 5.0 (gentle); start with 1.0.
 #'    - use_ordinal If TRUE, use ordinal regression U-Net      
+#'    - use_orthos Optional subset of the model's `orthos` to train on. Each entry is an ortho
+#'      name (all of its bands) or `<ortho>:<band>` for a single band, e.g.,
+#'      `17Jun22_ESS_Mid_Mica_Ortho:4`; names may omit `.tif`. This lets you prep once with a
+#'      full set of variables and train on reduced sets. Requires
+#'      data prepped since `use_orthos` was added (prep records channel names). The selected
+#'      channels are saved with the fit, and mapping uses the same ones. Note that prep drops
+#'      pixels with missing data in any ortho, so pixels missing only in excluded orthos are
+#'      still left out of training.
+#'    - use_classes Optional subset of the model's `classes` to train on (default: all of
+#'      `classes`). Pixels in excluded classes are treated as unlabeled: they're left out of
+#'      training and test assessment, and the model can't predict them. Requires data prepped
+#'      since `use_classes` was added. Don't set `classes` in the train file--labels are prepped
+#'      for the model's `classes`, so that's an error; use `use_classes` instead.
 #' @param result Name for this training run's result subdirectory. If NULL (default), automatically
 #'    increments to the next available `fitNN` name (e.g. `"fit01"`, `"fit02"`). Specify explicitly
 #'    to overwrite an existing run.

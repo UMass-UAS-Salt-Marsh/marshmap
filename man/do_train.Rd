@@ -61,6 +61,19 @@ overfitting is a problem, try 4.
 \item gradient_clip_max_norm. Prevents exploding gradients by capping gradient magnitude.
 Range: 0.5 (aggressive clipping) to 5.0 (gentle); start with 1.0.
 \item use_ordinal If TRUE, use ordinal regression U-Net
+\item use_orthos Optional subset of the model's \code{orthos} to train on. Each entry is an ortho
+name (all of its bands) or \verb{<ortho>:<band>} for a single band, e.g.,
+\verb{17Jun22_ESS_Mid_Mica_Ortho:4}; names may omit \code{.tif}. This lets you prep once with a
+full set of variables and train on reduced sets. Requires
+data prepped since \code{use_orthos} was added (prep records channel names). The selected
+channels are saved with the fit, and mapping uses the same ones. Note that prep drops
+pixels with missing data in any ortho, so pixels missing only in excluded orthos are
+still left out of training.
+\item use_classes Optional subset of the model's \code{classes} to train on (default: all of
+\code{classes}). Pixels in excluded classes are treated as unlabeled: they're left out of
+training and test assessment, and the model can't predict them. Requires data prepped
+since \code{use_classes} was added. Don't set \code{classes} in the train file--labels are prepped
+for the model's \code{classes}, so that's an error; use \code{use_classes} instead.
 }}
 
 \item{result}{Name of the fit subdirectory within \verb{<model>/} where this training run's results

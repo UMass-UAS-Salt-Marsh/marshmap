@@ -317,6 +317,47 @@ def validate(model, dataloader, criterion, device, config):
     return epoch_loss, overall_acc, class_acc
 
 
+# Channel selection (use_orthos)
+
+def select_channels(metadata_path, channel_names):
+    """Indices of channel_names among the channel_names in a prepped metadata JSON"""
+    import json
+    with open(metadata_path) as f:
+        metadata = json.load(f)
+    available = metadata.get('channel_names')
+    if available is None:
+        raise ValueError(f"{metadata_path} has no channel_names, so channels can't be selected. "
+                         "Rerun unet_prep.")
+    missing = [n for n in channel_names if n not in available]
+    if missing:
+        raise ValueError(f"Channels not found in {metadata_path}: {missing}")
+    return [available.index(n) for n in channel_names]
+
+
+def load_patches(path, chan_idx=None):
+    """Load an [N, H, W, C] patch array, keeping only channels chan_idx (None = all)"""
+    if chan_idx is None:
+        return np.load(path)
+    return np.ascontiguousarray(np.load(path, mmap_mode='r')[..., chan_idx])   # read only the channels we need
+
+
+def remap_labels(labels, masks, label_map):
+    """Relabel prepped labels for a subset of classes (use_classes)
+
+    label_map[i] is the new label for prepped label i, or 255 to exclude that class. Excluded
+    pixels become unlabeled (255, mask 0). Returns (labels, masks); unchanged if label_map is None.
+    """
+    if label_map is None:
+        return labels, masks
+    lut = np.full(256, 255, dtype=np.int64)
+    for i, v in enumerate(label_map):
+        lut[i] = int(v)
+    labels = lut[labels.astype(np.int64)].astype(labels.dtype)
+    masks = masks.copy()
+    masks[labels == 255] = 0
+    return labels, masks
+
+
 # Part 6: Main training loop
 
 def train_unet(site, data_dir, output_dir="models", original_classes=None,
@@ -324,7 +365,7 @@ def train_unet(site, data_dir, output_dir="models", original_classes=None,
     weight_decay=1e-4, class_weighting = 'freq', n_epochs=50, batch_size=8,
     gradient_clip_max_norm=1.0, num_classes=4, in_channels=None,
     use_ordinal=False, test_interval=5, requirecuda=True, seed=42,
-    class_weights=None):
+    class_weights=None, channel_names=None, label_map=None):
     """
     Main training function
     
@@ -350,6 +391,12 @@ def train_unet(site, data_dir, output_dir="models", original_classes=None,
         in_channels: Number of input channels
         plot_curves: Create diagnostic plots?
         use_ordinal: Use ordinal regression for ordered classes (requires coral_pytorch)
+        channel_names: optional list of channel names ('<ortho>:<band>') to train on, a
+            subset of the channel_names in the prepped metadata (from use_orthos). Default
+            None = all channels. Saved in the model config so prediction uses the same ones.
+        label_map: optional list giving, for each prepped label 0..n-1, its new label or 255 to
+            exclude that class (from use_classes). Default None = all prepped classes.
+            original_classes and num_classes must already describe the classes kept.
     """
     
     # Read in_channels from metadata JSON if not supplied
@@ -420,7 +467,13 @@ def train_unet(site, data_dir, output_dir="models", original_classes=None,
     
     # Load data
     print("\nLoading training data...")
-    train_patches = np.load(os.path.join(data_dir, f"{site}_train_patches.npy"))
+    chan_idx = None
+    if channel_names is not None:                       # training on a subset of channels (use_orthos)
+        channel_names = [str(x) for x in channel_names]
+        chan_idx = select_channels(os.path.join(data_dir, f"{site}_metadata.json"), channel_names)
+        in_channels = len(chan_idx)
+        print(f"Using {in_channels} selected channels: {channel_names}")
+    train_patches = load_patches(os.path.join(data_dir, f"{site}_train_patches.npy"), chan_idx)
     train_labels = np.load(os.path.join(data_dir, f"{site}_train_labels.npy"))
     train_masks = np.load(os.path.join(data_dir, f"{site}_train_masks.npy"))
     
@@ -428,14 +481,21 @@ def train_unet(site, data_dir, output_dir="models", original_classes=None,
     print(f"Train patches - any NaN: {np.isnan(train_patches).any()}")
     
     print("Loading validation data...")
-    validate_patches = np.load(os.path.join(data_dir, f"{site}_validate_patches.npy"))
+    validate_patches = load_patches(os.path.join(data_dir, f"{site}_validate_patches.npy"), chan_idx)
     validate_labels = np.load(os.path.join(data_dir, f"{site}_validate_labels.npy"))
     validate_masks = np.load(os.path.join(data_dir, f"{site}_validate_masks.npy"))
 
     print("Loading test data...")
-    test_patches = np.load(os.path.join(data_dir, f"{site}_test_patches.npy"))
+    test_patches = load_patches(os.path.join(data_dir, f"{site}_test_patches.npy"), chan_idx)
     test_labels = np.load(os.path.join(data_dir, f"{site}_test_labels.npy"))
     test_masks = np.load(os.path.join(data_dir, f"{site}_test_masks.npy"))
+
+    if label_map is not None:                           # training on a subset of classes (use_classes)
+        label_map = [int(x) for x in label_map]
+        train_labels, train_masks = remap_labels(train_labels, train_masks, label_map)
+        validate_labels, validate_masks = remap_labels(validate_labels, validate_masks, label_map)
+        test_labels, test_masks = remap_labels(test_labels, test_masks, label_map)
+        print(f"Relabeled for use_classes: prepped label -> new label (255 = excluded): {label_map}")
     
     # Check input data 
     print("\nInput data ranges:")
@@ -698,7 +758,9 @@ def train_unet(site, data_dir, output_dir="models", original_classes=None,
         'num_classes': num_classes,
         'original_classes': original_classes,
         'site': site,
-        'use_ordinal': use_ordinal
+        'use_ordinal': use_ordinal,
+        'channel_names': channel_names,                 # None = all channels of the prepped data
+        'label_map': label_map                          # None = all classes of the prepped data
     }
     with open(config_path, 'w') as f:
         json.dump(config, f, indent=2)

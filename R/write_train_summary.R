@@ -67,7 +67,9 @@ write_train_summary <- function(model, train, fit_dir, config, cm, cv_ccr, fitid
    # Site / classes / years / polys
    lines <- c(lines,
       sprintf('   - site: %s',         toupper(config$site)),
-      sprintf('   - classes: [%s]',    paste(classes, collapse = ',')),
+      sprintf('   - classes: [%s]%s',  paste(classes, collapse = ','),
+              if(!is.null(config$prep_classes) && !identical(as.integer(unlist(config$prep_classes)), as.integer(classes)))
+                 sprintf(' (use_classes; prepped with [%s])', paste(unlist(config$prep_classes), collapse = ',')) else ''),
       sprintf('   - train years: %s',  paste(config$years, collapse = ' '))
    )
    if (!is.null(poly_line))
@@ -178,12 +180,13 @@ write_train_summary <- function(model, train, fit_dir, config, cm, cv_ccr, fitid
    if (is.null(encoder_weights_val))
       encoder_weights_val <- 'NULL'
 
+   use <- if(is.null(config$use_orthos)) NULL else unet_ortho_files(config$use_orthos)
    lines <- c(lines,
       'Parameters',
-      '   - images:'
+      if(is.null(use)) '   - images:' else paste0('   - images (training on ', length(use), ' of ', length(config$orthos), ', marked *, from use_orthos):')
    )
-   for (o in config$orthos)
-      lines <- c(lines, paste0('      - ', o))
+   for (o in unet_ortho_files(config$orthos))
+      lines <- c(lines, paste0('      - ', o, if(!is.null(use) && o %in% use) ' *' else ''))
 
    param_pairs <- list(
       patch                  = config$patch,

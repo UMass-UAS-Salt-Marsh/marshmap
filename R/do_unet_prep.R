@@ -85,7 +85,8 @@ do_unet_prep <- function(model, save_gis) {
          output_dir = output_dir,
          site = config$site,
          class_mapping = config$class_mapping,
-         set = i
+         set = i,
+         channel_names = unet_channel_names(config$orthos, config$bands)       # so training can use a subset of orthos
       )
 
       # Save poly counts for summary.txt (written by do_train)

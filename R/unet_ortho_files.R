@@ -5,17 +5,20 @@
 #' start of a run, not partway through.
 #'
 #' @param orthos Vector (or list, as read from YAML) of ortho file names
-#' @param fpath Flights directory for the site
+#' @param fpath Flights directory for the site. If NULL, just add `.tif`; don't check that files exist.
 #' @returns Character vector of ortho file names, all ending in `.tif`
 #' @keywords internal
 
 
-unet_ortho_files <- function(orthos, fpath) {
+unet_ortho_files <- function(orthos, fpath = NULL) {
 
 
    orthos <- trimws(as.character(unlist(orthos)))
    bare <- !grepl('\\.tif$', orthos, ignore.case = TRUE)
    orthos[bare] <- paste0(orthos[bare], '.tif')                               # add missing .tif
+
+   if(is.null(fpath))
+      return(orthos)
 
    missing <- orthos[!file.exists(file.path(fpath, orthos))]
    if(length(missing) > 0)

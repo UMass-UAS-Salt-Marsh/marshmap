@@ -70,9 +70,10 @@ do_unet_prep_map <- function(model, clip = NULL) {
          else if(!identical(as.integer(prior$patch_size), as.integer(config$patch)))
             reason <- paste0('patch_size changed (', fmt(prior$patch_size),
                              ' -> ', fmt(config$patch), ')')
-         else if(!identical(sub('(?<!\\.tif)$', '.tif', trimws(as.character(unlist(prior$orthos))), perl = TRUE, ignore.case = TRUE),
-                             as.character(config$orthos)))                   # (older runs may have saved names without .tif)
+         else if(!identical(unet_ortho_files(prior$orthos), as.character(config$orthos)))   # (older runs may have saved names without .tif)
             reason <- 'orthos list changed'
+         else if(is.null(prior$channel_names))
+            reason <- 'no channel names in metadata (predates use_orthos)'
          else if(!isTRUE(all.equal(prior_clip, current_clip)))
             reason <- 'clip changed'
       }
@@ -207,6 +208,7 @@ do_unet_prep_map <- function(model, clip = NULL) {
       resolution = rez,
       crs = as.character(crs(input_stack)),
       orthos = config$orthos,
+      channel_names = unet_channel_names(config$orthos, config$bands),        # <ortho>:<band> for each channel, so models trained on a subset (use_orthos) can pick theirs
       clip = if(!is.null(clip)) clip else 'none'
    )
    jsonlite::write_json(meta, file.path(output_dir, 'map_metadata.json'), 

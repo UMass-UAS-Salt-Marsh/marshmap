@@ -52,6 +52,19 @@
 #'    - gradient_clip_max_norm. Prevents exploding gradients by capping gradient magnitude. 
 #'      Range: 0.5 (aggressive clipping) to 5.0 (gentle); start with 1.0.
 #'    - use_ordinal If TRUE, use ordinal regression U-Net      
+#'    - use_orthos Optional subset of the model's `orthos` to train on. Each entry is an ortho
+#'      name (all of its bands) or `<ortho>:<band>` for a single band, e.g.,
+#'      `17Jun22_ESS_Mid_Mica_Ortho:4`; names may omit `.tif`. This lets you prep once with a
+#'      full set of variables and train on reduced sets. Requires
+#'      data prepped since `use_orthos` was added (prep records channel names). The selected
+#'      channels are saved with the fit, and mapping uses the same ones. Note that prep drops
+#'      pixels with missing data in any ortho, so pixels missing only in excluded orthos are
+#'      still left out of training.
+#'    - use_classes Optional subset of the model's `classes` to train on (default: all of
+#'      `classes`). Pixels in excluded classes are treated as unlabeled: they're left out of
+#'      training and test assessment, and the model can't predict them. Requires data prepped
+#'      since `use_classes` was added. Don't set `classes` in the train file--labels are prepped
+#'      for the model's `classes`, so that's an error; use `use_classes` instead.
 #' @param resources Slurm launch resources. See \link[slurmcollie]{launch}. These take priority
 #'    over the function's defaults.
 #' @param result Name of the fit subdirectory within `<model>/` where this training run's results
@@ -80,8 +93,10 @@ do_train <- function(model, train, result = 'fit', fitid = NULL, requirecuda = T
    config$site <- tolower(config$site)                   # we want to use lowercase for site names
    
    if(!is.null(train)) {                                                            # and train, which takes priority
-      config <- modifyList(config,
-                           read_yaml(file.path(the$parsdir, 'unet', paste0(train, '.yml'))))
+      tconfig <- read_yaml(file.path(the$parsdir, 'unet', paste0(train, '.yml')))
+      if(!is.null(tconfig$classes) && !identical(as.integer(unlist(tconfig$classes)), as.integer(unlist(config$classes))))
+         stop('Don\'t set classes in the train file (', train, '.yml); prepped labels follow the model\'s classes. Use use_classes to train on a subset.')
+      config <- modifyList(config, tconfig)
       message('Training file is ', paste0(train, '.yml'))
    }
 
@@ -92,6 +107,10 @@ do_train <- function(model, train, result = 'fit', fitid = NULL, requirecuda = T
 
    model_dir      <- file.path(resolve_dir(the$unetdir, config$site), model)
    patches_dir    <- file.path(model_dir, 'patches')                                # training data (from unet_prep)
+   channel_names  <- unet_use_orthos(config, patches_dir)                           # channels to train on, if use_orthos (NULL = all)
+   uc             <- unet_use_classes(config, patches_dir)                          # classes to train on, if use_classes
+   config$prep_classes <- config$classes                                            # classes in prepped data
+   config$classes <- uc$classes                                                     # from here on, classes are the ones we train on
    fit_dir        <- file.path(model_dir, result)                                   # results for this training run
    all_metrics    <- vector('list', config$cv)                                      # training_metrics.csv per CV
    all_preds      <- list()                                                         # prediction factors across CVs
@@ -121,7 +140,9 @@ do_train <- function(model, train, result = 'fit', fitid = NULL, requirecuda = T
          batch_size            = as.integer(config$batch_size),
          gradient_clip_max_norm = config$gradient_clip_max_norm,
          test_interval         = as.integer(if (!is.null(config$test_interval)) config$test_interval else 1L),
-         requirecuda           = requirecuda
+         requirecuda           = requirecuda,
+         channel_names         = if(is.null(channel_names)) NULL else as.list(channel_names),
+         label_map             = if(is.null(uc$label_map)) NULL else as.list(uc$label_map)
       )
 
       # Read metrics CSV for later plotting
@@ -184,7 +205,7 @@ do_train <- function(model, train, result = 'fit', fitid = NULL, requirecuda = T
       saveRDS(list(
          CCR     = as.numeric(cm$overall['Accuracy']),
          kappa   = as.numeric(cm$overall['Kappa']),
-         vars    = as.integer(length(config$orthos)),
+         vars    = as.integer(length(if(is.null(config$use_orthos)) config$orthos else config$use_orthos)),
          holdout = length(do.call(c, all_labels_all)),
          hyper   = hyper,
          fit_dir = fit_dir

@@ -17,6 +17,45 @@ try:
 except ImportError:
     CORAL_AVAILABLE = False
 
+def remap_labels(labels, masks, label_map):
+    """Relabel prepped labels for a subset of classes (use_classes)
+
+    label_map[i] is the new label for prepped label i, or 255 to exclude that class. Excluded
+    pixels become unlabeled (255, mask 0). Returns (labels, masks); unchanged if label_map is None.
+    """
+    if label_map is None:
+        return labels, masks
+    lut = np.full(256, 255, dtype=np.int64)
+    for i, v in enumerate(label_map):
+        lut[i] = int(v)
+    labels = lut[labels.astype(np.int64)].astype(labels.dtype)
+    masks = masks.copy()
+    masks[labels == 255] = 0
+    return labels, masks
+
+
+def model_channels(model_names, data_names, n_channels, in_channels, source):
+    """Indices of the model's channels in the data (None = use all), checking the count
+
+    model_names: channel_names from the model config (None for models trained on all channels)
+    data_names: channel_names from the patches' metadata (None for data prepped before use_orthos)
+    """
+    if model_names is None:
+        if n_channels != in_channels:
+            raise ValueError(f"Model expects {in_channels} channels but {source} has {n_channels}")
+        return None
+    if data_names is None:
+        raise ValueError(f"Model was trained on selected channels (use_orthos), but {source} has no "
+                         "channel_names. Rerun the prep for these patches.")
+    missing = [n for n in model_names if n not in data_names]
+    if missing:
+        raise ValueError(f"Channels the model was trained on are missing from {source}: {missing}")
+    idx = [data_names.index(n) for n in model_names]
+    if len(idx) != in_channels:
+        raise ValueError(f"Model expects {in_channels} channels but channel_names selects {len(idx)}")
+    return idx
+
+
 def predict_unet(model_file, data_dir, site, dataset='test'):
     """
     Load trained model and predict on test/validation data
@@ -78,9 +117,20 @@ def predict_unet(model_file, data_dir, site, dataset='test'):
     
     # Load data
     print(f"\nLoading {dataset} data from {data_dir}...")
-    patches = np.load(os.path.join(data_dir, f"{site}_{dataset}_patches.npy"))
+    patches_path = os.path.join(data_dir, f"{site}_{dataset}_patches.npy")
+    meta_path = os.path.join(data_dir, f"{site}_metadata.json")
+    data_names = None
+    if os.path.exists(meta_path):
+        with open(meta_path) as f:
+            data_names = json.load(f).get('channel_names')
+    patches = np.load(patches_path, mmap_mode='r')
+    idx = model_channels(config.get('channel_names'), data_names, patches.shape[-1], in_channels, patches_path)
+    patches = np.load(patches_path) if idx is None else np.ascontiguousarray(patches[..., idx])
+    if idx is not None:
+        print(f"  Using {len(idx)} of {len(data_names)} channels (use_orthos)")
     labels = np.load(os.path.join(data_dir, f"{site}_{dataset}_labels.npy"))
     masks = np.load(os.path.join(data_dir, f"{site}_{dataset}_masks.npy"))
+    labels, masks = remap_labels(labels, masks, config.get('label_map'))   # model trained on a subset of classes (use_classes)
     
     print(f"  Patches: {patches.shape}")
     print(f"  Labels: {labels.shape}")

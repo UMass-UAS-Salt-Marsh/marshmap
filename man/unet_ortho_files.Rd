@@ -4,12 +4,12 @@
 \alias{unet_ortho_files}
 \title{Clean up the list of orthos in a U-Net config}
 \usage{
-unet_ortho_files(orthos, fpath)
+unet_ortho_files(orthos, fpath = NULL)
 }
 \arguments{
 \item{orthos}{Vector (or list, as read from YAML) of ortho file names}
 
-\item{fpath}{Flights directory for the site}
+\item{fpath}{Flights directory for the site. If NULL, just add \code{.tif}; don't check that files exist.}
 }
 \value{
 Character vector of ortho file names, all ending in \code{.tif}

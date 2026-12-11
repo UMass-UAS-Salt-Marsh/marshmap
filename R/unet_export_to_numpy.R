@@ -5,10 +5,12 @@
 #' @param site Name for files (e.g., 'rr')
 #' @param class_mapping Named vector mapping original to remapped classes (e.g., c('3'=0, '4'=1, '5'=2, '6'=3))
 #' @param set Cross-validation set (integer, typically 1:5)
+#' @param channel_names Optional names for each channel (see [unet_channel_names()]), saved in
+#'    the metadata so training can select a subset of orthos with `use_orthos`
 #' @export
 
 
-unet_export_to_numpy <- function(patches, output_dir, site, class_mapping, set) {
+unet_export_to_numpy <- function(patches, output_dir, site, class_mapping, set, channel_names = NULL) {
    
    
    if (!reticulate::py_module_available('numpy')) {
@@ -103,7 +105,13 @@ unet_export_to_numpy <- function(patches, output_dir, site, class_mapping, set) 
    
    # Save metadata JSON (in_channels read by train_unet.py)
    in_channels <- dim(patches$patches)[4]
-   metadata <- list(in_channels = in_channels)
+   metadata <- list(in_channels = in_channels,
+                    classes = as.list(original_classes))                     # class for each label 0 to n - 1, so training can use a subset (use_classes)
+   if(!is.null(channel_names)) {
+      if(length(channel_names) != in_channels)
+         stop(length(channel_names), ' channel names for ', in_channels, ' channels')
+      metadata$channel_names <- as.list(channel_names)                        # as.list so a single name is still a JSON array
+   }
    jsonlite::write_json(metadata, file.path(output_dir, paste0(site, '_metadata.json')), auto_unbox = TRUE)
    message('in_channels: ', in_channels)
 

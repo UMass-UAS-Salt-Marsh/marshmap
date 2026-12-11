@@ -131,6 +131,8 @@ do_unet_map <- function(model, site, fit_result = 'fit01', result,
                    ifelse(is.null(fitid), 'none', fitid), model, fit_result, which))
 
 
+   config$classes <- unlist(jsonlite::read_json(config_json)$original_classes)  # classes the model predicts (fewer than the model yml's with use_classes)
+
    result_info <- unet_assemble_map(
       patches_dir = patches_dir,
       output_file = output_file,

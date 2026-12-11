@@ -4,7 +4,14 @@
 \alias{unet_export_to_numpy}
 \title{Export prepared data to numpy arrays for Python}
 \usage{
-unet_export_to_numpy(patches, output_dir, site, class_mapping, set)
+unet_export_to_numpy(
+  patches,
+  output_dir,
+  site,
+  class_mapping,
+  set,
+  channel_names = NULL
+)
 }
 \arguments{
 \item{patches}{List from unet_extract_training_patches}
@@ -16,6 +23,9 @@ unet_export_to_numpy(patches, output_dir, site, class_mapping, set)
 \item{class_mapping}{Named vector mapping original to remapped classes (e.g., c('3'=0, '4'=1, '5'=2, '6'=3))}
 
 \item{set}{Cross-validation set (integer, typically 1:5)}
+
+\item{channel_names}{Optional names for each channel (see \code{\link[=unet_channel_names]{unet_channel_names()}}), saved in
+the metadata so training can select a subset of orthos with \code{use_orthos}}
 }
 \description{
 Export prepared data to numpy arrays for Python
