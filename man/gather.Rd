@@ -14,6 +14,7 @@ gather(
   field_rasters = FALSE,
   ignore_bad_classes = FALSE,
   delete_bad_classes = FALSE,
+  drop_errors = FALSE,
   make_water = FALSE,
   replace_ground_truth = FALSE,
   replace_caches = FALSE,
@@ -60,6 +61,10 @@ attention, because bad classes will crash \code{do_map} down the line.}
 \code{classes.txt}, rather than throwing an error. Deleted classes and poly counts are summarized
 loudly in the log. Use with care: this silently shrinks your ground truth for the run, so
 check the log. Can't be used with \code{ignore_bad_classes}.}
+
+\item{drop_errors}{If TRUE, drop field shapes flagged with \code{severity = ERROR} in the field
+data errors report (\code{errors_report.csv} in the parameters directory); see
+\code{\link[=drop_field_errors]{drop_field_errors()}}. Forces field data to be reprocessed. Only for \code{field_style = transects}.}
 
 \item{make_water}{If TRUE, replace field water samples with synthetic water plots, after
 processing imagery and field data. Runs \code{\link[=make_water_polys]{make_water_polys()}} if the site's water polys

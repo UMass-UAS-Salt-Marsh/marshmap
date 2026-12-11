@@ -31,7 +31,8 @@ for debugging. Has no effect if local = FALSE.}
 \description{
 First step in replacing field water samples with synthetic ones. Thresholds a gathered
 image (e.g., NIR from a high-tide orthophoto), drops patches smaller than the minimum mapping
-unit, trims the result inward, and writes \verb{<SITE>_water_polys.gpkg} in the site's shapefiles
+unit, fills holes smaller than \code{hole_mmu} (e.g., sun glint speckles in pools), trims the
+result inward, and writes \verb{<SITE>_water_polys.gpkg} in the site's shapefiles
 directory, with every poly assigned the default \code{subclass}. The second step,
 \code{\link[=make_water_plots]{make_water_plots()}}, scatters circular plots in these polys and merges them into the field
 transects.
@@ -43,6 +44,6 @@ never overwrites labeled polys, so your labels survive a fresh gather. This func
 overwrite labeled polys either, unless \code{replace = TRUE}.
 
 Parameters are in the \code{make_water} block in \code{pars.yml}, nested by site; see \code{\link[=water_pars]{water_pars()}}.
-Parameters used here are \code{source}, \code{band}, \code{threshold}, \code{lessthan}, \code{mmu}, \code{trim}, and
+Parameters used here are \code{source}, \code{band}, \code{threshold}, \code{lessthan}, \code{mmu}, \code{hole_mmu}, \code{trim}, and
 \code{subclass}. The source image must already have been gathered.
 }

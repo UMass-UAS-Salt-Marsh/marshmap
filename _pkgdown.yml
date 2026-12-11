@@ -10,6 +10,8 @@ reference:
     which is intrinsically interactive), though you can run locally with `local = TRUE`.
 - contents:
   - gather
+  - make_water_polys
+  - make_water_plots
   - screen
   - derive
   - sample
@@ -62,6 +64,8 @@ reference:
 - title: internal
   contents:
   - do_gather
+  - do_make_water_polys
+  - do_make_water_plots
   - flights_prep
   - do_upscale_more
   - do_derive

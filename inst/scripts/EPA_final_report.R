@@ -38,4 +38,4 @@ train('primary_wes')
 
 
 
-gather('ess', make_water = TRUE, drone = FALSE)
+gather('ess', drone = FALSE, drop_errors = TRUE, make_water = TRUE)

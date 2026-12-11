@@ -7,10 +7,12 @@
 #' ```
 #' make_water:
 #'   mmu: 1                    # minimum mapping unit (m^2)
+#'   hole_mmu: 1               # fill holes in water smaller than this (m^2); 0 to fill none
 #'   trim: 0.1                 # inward buffer (m)
 #'   plot_radius: 1            # radius of circular plots (m)
 #'   nplots: 100               # number of plots per water subclass
 #'   spacing: 20               # minimum distance between plot centers in a subclass (m)
+#'   cell: 20                  # grid cell size for placing plots (m); defaults to spacing
 #'   subclass: 20              # subclass assigned to new water polys
 #'   drop: 20:27               # drop field polys with these subclasses (omit or null to keep all)
 #'   seed: 42                  # random seed for plot placement and fold assignment
@@ -40,7 +42,7 @@ water_pars <- function(site) {
    if(is.null(s))
       stop('No make_water parameters for site ', site, ' in pars.yml (make_water: sites: ', tolower(site), ':)')
 
-   p <- list(lessthan = TRUE, mmu = 1, trim = 0.1, plot_radius = 1, nplots = 100,
+   p <- list(lessthan = TRUE, mmu = 1, hole_mmu = 1, trim = 0.1, plot_radius = 1, nplots = 100,
              spacing = 20, subclass = 20, drop = NULL, seed = 42)             # built-in defaults
    p <- utils::modifyList(p, b[names(b) != 'sites'])                          # block-level defaults
    p <- utils::modifyList(p, s)                                               # site-level values
@@ -50,6 +52,8 @@ water_pars <- function(site) {
    if(!is.logical(p$lessthan) || length(p$lessthan) != 1)
       stop('make_water: lessthan must be true or false')
 
+   if(is.null(p$cell))
+      p$cell <- p$spacing
    p$drop <- parse_subclasses(p$drop)
    p
 }
@@ -136,7 +140,7 @@ water_polys_signature <- function(p, source_name) {
 
 
    k <- list(source = source_name, band = p$band, threshold = p$threshold,
-             lessthan = p$lessthan, mmu = p$mmu, trim = p$trim)
+             lessthan = p$lessthan, mmu = p$mmu, hole_mmu = p$hole_mmu, trim = p$trim)
    paste(names(k), sapply(k, function(v) if(is.null(v)) 'NULL' else paste(format(v), collapse = ',')),
          sep = '=', collapse = '; ')
 }

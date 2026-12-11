@@ -34,11 +34,15 @@ Scatters circular plots in the water polys in \verb{<SITE>_water_polys.gpkg}, an
 \itemize{
 \item Field polys with subclasses in \code{drop} are dropped from the transects (e.g., \code{20:27} to drop
 all field water).
-\item For each water subclass in the water polys, up to \code{nplots} plot centers are placed at random
-with at least \code{spacing} m between them. Plots are circles of radius \code{plot_radius}, clipped to
-the water polys, so plots at the water's edge won't be round.
-\item Candidate plots that overlap any remaining field poly are excluded, and the number excluded
-is reported.
+\item For each water subclass in the water polys, up to \code{nplots} plots are placed using a grid of
+\code{cell} m cells laid over the water. Cells that contain any water are visited in random
+order, and a random point in the water in each cell becomes a candidate plot center. This
+spreads plots in proportion to the landscape area with water rather than the amount of water,
+so small ditches and pools aren't swamped by big creeks, pools, and open water.
+\item Candidates closer than \code{spacing} m to an existing plot are skipped, as are candidates whose
+plots overlap any remaining field poly; the numbers skipped are reported.
+\item Plots are circles of radius \code{plot_radius}, clipped to the water poly, so plots at the water's
+edge won't be round.
 \item Plots get \code{source = 'water plots'} (field polys get \code{source = 'field'}), \code{year} from the
 \code{year} parameter or, if that's null, the year of the source flight, new unique \code{poly} ids,
 and \code{bypoly} folds. Existing field polys keep their \code{poly} ids and folds.
@@ -46,7 +50,7 @@ and \code{bypoly} folds. Existing field polys keep their \code{poly} ids and fol
 
 Placement uses \code{seed}, so results are repeatable. Parameters are in the \code{make_water} block in
 \code{pars.yml}, nested by site; see \code{\link[=water_pars]{water_pars()}}. Parameters used here are \code{plot_radius},
-\code{nplots}, \code{spacing}, \code{drop}, \code{year}, and \code{seed} (plus \code{source} if \code{year} is null).
+\code{nplots}, \code{spacing}, \code{cell}, \code{drop}, \code{year}, and \code{seed} (plus \code{source} if \code{year} is null).
 
 This runs after \code{gather}, which writes the transects. \code{gather(make_water = TRUE)} runs both
 steps.

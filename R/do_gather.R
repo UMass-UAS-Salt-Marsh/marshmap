@@ -35,6 +35,8 @@
 #'    `classes.txt`, rather than throwing an error. Deleted classes and poly counts are summarized
 #'    loudly in the log. Use with care: this silently shrinks your ground truth for the run, so
 #'    check the log. Can't be used with `ignore_bad_classes`.
+#' @param drop_errors If TRUE, drop field shapes flagged as errors in the field data errors
+#'    report. See [gather()].
 #' @param make_water If TRUE, replace field water samples with synthetic water plots. See
 #'    [gather()].
 #' @param replace_ground_truth If TRUE, replace ground truth data
@@ -52,7 +54,7 @@
 
 do_gather <- function(site, pattern = '', 
                       update, check, drone = TRUE, field, field_rasters = FALSE,
-                      ignore_bad_classes, delete_bad_classes = FALSE, make_water = FALSE,
+                      ignore_bad_classes, delete_bad_classes = FALSE, drop_errors = FALSE, make_water = FALSE,
                       replace_ground_truth, replace_caches) {
    
    
@@ -263,7 +265,7 @@ do_gather <- function(site, pattern = '',
          if(is.na(tname) || tname == '')                                            #       if we don't have transects for this site, (old_transects only)
             message(' No field transects for site ', sites$site[i])
          else if(!file.exists(tout) || file.mtime(tout) < source_mtime(file.path(tp, tname), gd) |
-                 replace_ground_truth |
+                 replace_ground_truth | drop_errors |
                  (field_rasters && !file.exists(file.path(fd, 'transects.tif')))) { #       if we don't already have transect results (or raster, if wanted) or they're outdated or replace_ground_truth,
             message(' Processing field data (', field_style, ')')
 
@@ -275,6 +277,8 @@ do_gather <- function(site, pattern = '',
 
 
             shp <- read_field(tpath, field_style, sites$site[i], field_buffer)      #       read field data and buffer if need be
+            if(drop_errors && nrow(shp) > 0)
+               shp <- drop_field_errors(shp, sites$site[i])                         #       drop shapes flagged as errors in errors report
             if(nrow(shp) == 0) {
                message('*** No field data for site ', sites$site[i], ' in ', tname)
             }

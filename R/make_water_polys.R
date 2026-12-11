@@ -2,7 +2,8 @@
 #'
 #' First step in replacing field water samples with synthetic ones. Thresholds a gathered
 #' image (e.g., NIR from a high-tide orthophoto), drops patches smaller than the minimum mapping
-#' unit, trims the result inward, and writes `<SITE>_water_polys.gpkg` in the site's shapefiles
+#' unit, fills holes smaller than `hole_mmu` (e.g., sun glint speckles in pools), trims the
+#' result inward, and writes `<SITE>_water_polys.gpkg` in the site's shapefiles
 #' directory, with every poly assigned the default `subclass`. The second step,
 #' [make_water_plots()], scatters circular plots in these polys and merges them into the field
 #' transects.
@@ -13,7 +14,7 @@
 #' overwrite labeled polys either, unless `replace = TRUE`.
 #'
 #' Parameters are in the `make_water` block in `pars.yml`, nested by site; see [water_pars()].
-#' Parameters used here are `source`, `band`, `threshold`, `lessthan`, `mmu`, `trim`, and
+#' Parameters used here are `source`, `band`, `threshold`, `lessthan`, `mmu`, `hole_mmu`, `trim`, and
 #' `subclass`. The source image must already have been gathered.
 #'
 #' @param site One or more site names, using 3 letter abbreviation
@@ -119,6 +120,8 @@ do_make_water_polys <- function(site, replace = FALSE, if_needed = FALSE) {
    x <- st_as_sf(disagg(as.polygons(m, dissolve = TRUE)))                     # polygonize and explode
    if(nrow(x) == 0)
       stop('No water found in ', src$name, ' with threshold ', p$threshold)
+   x <- suppressWarnings(st_cast(x, 'POLYGON'))
+   st_geometry(x) <- fill_holes(st_geometry(x), p$hole_mmu)                   # fill small holes (e.g., glint in pools)
    x <- x[as.numeric(st_area(x)) >= p$mmu, ]                                  # minimum mapping unit
    n_raw <- nrow(x)
 
@@ -140,4 +143,36 @@ do_make_water_polys <- function(site, replace = FALSE, if_needed = FALSE) {
    message('   ', nrow(x), ' water polys (', n_raw, ' before trimming), ',
            round(sum(x$area_m2)), ' m^2, written to ', basename(f))
    invisible(TRUE)
+}
+
+
+
+#' Fill holes in polygons smaller than a minimum area
+#'
+#' @param g `sfc` of POLYGONs
+#' @param min_area Holes smaller than this (in m^2) are filled; 0 or NULL to fill none
+#' @returns `sfc` with small holes removed
+#' @importFrom sf st_sfc st_polygon st_crs
+#' @keywords internal
+
+
+fill_holes <- function(g, min_area) {
+
+
+   if(is.null(min_area) || min_area <= 0)
+      return(g)
+   ring_area <- function(r) {                                                 # shoelace formula
+      n <- nrow(r)
+      abs(sum(r[-n, 1] * r[-1, 2] - r[-1, 1] * r[-n, 2])) / 2
+   }
+   nfilled <- 0
+   g2 <- lapply(g, function(pg) {
+      if(length(pg) <= 1)
+         return(pg)
+      small <- vapply(pg[-1], ring_area, numeric(1)) < min_area
+      nfilled <<- nfilled + sum(small)
+      if(!any(small)) pg else st_polygon(c(pg[1], pg[-1][!small]))
+   })
+   message('   filled ', nfilled, ' holes smaller than ', min_area, ' m^2')
+   st_sfc(g2, crs = st_crs(g))
 }
