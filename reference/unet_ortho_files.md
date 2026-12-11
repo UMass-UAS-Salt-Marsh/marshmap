@@ -7,7 +7,7 @@ file at once so a typo fails at the start of a run, not partway through.
 ## Usage
 
 ``` r
-unet_ortho_files(orthos, fpath)
+unet_ortho_files(orthos, fpath = NULL)
 ```
 
 ## Arguments
@@ -18,7 +18,8 @@ unet_ortho_files(orthos, fpath)
 
 - fpath:
 
-  Flights directory for the site
+  Flights directory for the site. If NULL, just add `.tif`; don't check
+  that files exist.
 
 ## Value
 

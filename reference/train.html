@@ -107,6 +107,19 @@ overfitting is a problem, try 4.</p></li>
 <li><p>gradient_clip_max_norm. Prevents exploding gradients by capping gradient magnitude.
 Range: 0.5 (aggressive clipping) to 5.0 (gentle); start with 1.0.</p></li>
 <li><p>use_ordinal If TRUE, use ordinal regression U-Net</p></li>
+<li><p>use_orthos Optional subset of the model's <code>orthos</code> to train on. Each entry is an ortho
+name (all of its bands) or <code>&lt;ortho&gt;:&lt;band&gt;</code> for a single band, e.g.,
+<code>17Jun22_ESS_Mid_Mica_Ortho:4</code>; names may omit <code>.tif</code>. This lets you prep once with a
+full set of variables and train on reduced sets. Requires
+data prepped since <code>use_orthos</code> was added (prep records channel names). The selected
+channels are saved with the fit, and mapping uses the same ones. Note that prep drops
+pixels with missing data in any ortho, so pixels missing only in excluded orthos are
+still left out of training.</p></li>
+<li><p>use_classes Optional subset of the model's <code>classes</code> to train on (default: all of
+<code>classes</code>). Pixels in excluded classes are treated as unlabeled: they're left out of
+training and test assessment, and the model can't predict them. Requires data prepped
+since <code>use_classes</code> was added. Don't set <code>classes</code> in the train file–labels are prepped
+for the model's <code>classes</code>, so that's an error; use <code>use_classes</code> instead.</p></li>
 </ul></dd>
 
 

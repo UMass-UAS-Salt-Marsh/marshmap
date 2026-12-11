@@ -15,6 +15,7 @@
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/check_files.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/check_target_crs.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/clean_field_names.html</loc></url>
+<url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/clip_plot.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/compare.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/create_py_env.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/crs_matches.html</loc></url>
@@ -31,6 +32,8 @@
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/do_fit.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/do_gather.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/do_layer.html</loc></url>
+<url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/do_make_water_plots.html</loc></url>
+<url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/do_make_water_polys.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/do_map.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/do_mosaic.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/do_sample.html</loc></url>
@@ -42,11 +45,13 @@
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/dot-onLoad.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/draw_patches.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/drive_walk_path.html</loc></url>
+<url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/drop_field_errors.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/extent_area.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/field_from_gpkg.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/field_from_raster.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/fieldinfo.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/fieldsites.html</loc></url>
+<url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/fill_holes.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/filter_db.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/find_orthos.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/fit.html</loc></url>
@@ -76,6 +81,8 @@
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/init.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/layer.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/load_database.html</loc></url>
+<url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/make_water_plots.html</loc></url>
+<url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/make_water_polys.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/maketiles.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/map.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/map_finish.html</loc></url>
@@ -87,6 +94,7 @@
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/new_db.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/overlaps.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/parse_image_filename.html</loc></url>
+<url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/parse_subclasses.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/parse_summary.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/pick.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/pickvars.html</loc></url>
@@ -116,6 +124,7 @@
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/set_dirs.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/set_up_google_drive.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/shorten_line.html</loc></url>
+<url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/shuffle_folds.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/source_mtime.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/spatial_holdout.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/strict_crs.html</loc></url>
@@ -127,6 +136,7 @@
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/unconfuse.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/unet_assemble_map.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/unet_build_input_stack.html</loc></url>
+<url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/unet_channel_names.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/unet_config_defaults.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/unet_confusion_matrix.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/unet_export_to_numpy.html</loc></url>
@@ -140,9 +150,16 @@
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/unet_prep_setup.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/unet_spatial_train_val_split.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/unet_training_plot.html</loc></url>
+<url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/unet_use_classes.html</loc></url>
+<url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/unet_use_orthos.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/upscale_clone.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/upscale_more.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/vector_file.html</loc></url>
+<url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/water_pars.html</loc></url>
+<url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/water_polys_file.html</loc></url>
+<url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/water_polys_labeled.html</loc></url>
+<url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/water_polys_signature.html</loc></url>
+<url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/water_source.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/write_classified_tif.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/write_layer_sidecar.html</loc></url>
 <url><loc>https://umass-uas-salt-marsh.github.io/marshmap/reference/write_pars_table.html</loc></url>

@@ -60,6 +60,8 @@ re-processed unless <code>update = TRUE</code> or <code>replace = TRUE</code>.</
 <span>  field_rasters <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  ignore_bad_classes <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  delete_bad_classes <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  drop_errors <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  make_water <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  replace_ground_truth <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  replace_caches <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  resources <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -124,6 +126,19 @@ attention, because bad classes will crash <code>do_map</code> down the line.</p>
 <code>classes.txt</code>, rather than throwing an error. Deleted classes and poly counts are summarized
 loudly in the log. Use with care: this silently shrinks your ground truth for the run, so
 check the log. Can't be used with <code>ignore_bad_classes</code>.</p></dd>
+
+
+<dt id="arg-drop-errors">drop_errors<a class="anchor" aria-label="anchor" href="#arg-drop-errors"></a></dt>
+<dd><p>If TRUE, drop field shapes flagged with <code>severity = ERROR</code> in the field
+data errors report (<code>errors_report.csv</code> in the parameters directory); see
+<code><a href="drop_field_errors.html">drop_field_errors()</a></code>. Forces field data to be reprocessed. Only for <code>field_style = transects</code>.</p></dd>
+
+
+<dt id="arg-make-water">make_water<a class="anchor" aria-label="anchor" href="#arg-make-water"></a></dt>
+<dd><p>If TRUE, replace field water samples with synthetic water plots, after
+processing imagery and field data. Runs <code><a href="make_water_polys.html">make_water_polys()</a></code> if the site's water polys
+don't exist or were made with different parameters (labeled polys are never replaced), then
+<code><a href="make_water_plots.html">make_water_plots()</a></code>. Parameters are in the <code>make_water</code> block in <code>pars.yml</code>.</p></dd>
 
 
 <dt id="arg-replace-ground-truth">replace_ground_truth<a class="anchor" aria-label="anchor" href="#arg-replace-ground-truth"></a></dt>

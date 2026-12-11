@@ -5,7 +5,14 @@ Export prepared data to numpy arrays for Python
 ## Usage
 
 ``` r
-unet_export_to_numpy(patches, output_dir, site, class_mapping, set)
+unet_export_to_numpy(
+  patches,
+  output_dir,
+  site,
+  class_mapping,
+  set,
+  channel_names = NULL
+)
 ```
 
 ## Arguments
@@ -30,3 +37,10 @@ unet_export_to_numpy(patches, output_dir, site, class_mapping, set)
 - set:
 
   Cross-validation set (integer, typically 1:5)
+
+- channel_names:
+
+  Optional names for each channel (see
+  [`unet_channel_names()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/unet_channel_names.md)),
+  saved in the metadata so training can select a subset of orthos with
+  `use_orthos`

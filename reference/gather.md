@@ -21,6 +21,8 @@ gather(
   field_rasters = FALSE,
   ignore_bad_classes = FALSE,
   delete_bad_classes = FALSE,
+  drop_errors = FALSE,
+  make_water = FALSE,
   replace_ground_truth = FALSE,
   replace_caches = FALSE,
   resources = NULL,
@@ -93,6 +95,25 @@ gather(
   counts are summarized loudly in the log. Use with care: this silently
   shrinks your ground truth for the run, so check the log. Can't be used
   with `ignore_bad_classes`.
+
+- drop_errors:
+
+  If TRUE, drop field shapes flagged with `severity = ERROR` in the
+  field data errors report (`errors_report.csv` in the parameters
+  directory); see
+  [`drop_field_errors()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/drop_field_errors.md).
+  Forces field data to be reprocessed. Only for
+  `field_style = transects`.
+
+- make_water:
+
+  If TRUE, replace field water samples with synthetic water plots, after
+  processing imagery and field data. Runs
+  [`make_water_polys()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/make_water_polys.md)
+  if the site's water polys don't exist or were made with different
+  parameters (labeled polys are never replaced), then
+  [`make_water_plots()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/make_water_plots.md).
+  Parameters are in the `make_water` block in `pars.yml`.
 
 - replace_ground_truth:
 

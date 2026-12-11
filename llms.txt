@@ -203,6 +203,10 @@ with `local = TRUE`.
 
 - [`gather()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/gather.md)
   : Gather and prepare GIS data from data sources
+- [`make_water_polys()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/make_water_polys.md)
+  : Make synthetic water polygons from a thresholded image
+- [`make_water_plots()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/make_water_plots.md)
+  : Make synthetic water plots and merge them into field transects
 - [`screen()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/screen.md)
   : Visually screen orthoimages via a web app
 - [`derive()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/derive.md)

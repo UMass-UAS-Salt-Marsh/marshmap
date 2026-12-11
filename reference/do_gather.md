@@ -16,6 +16,8 @@ do_gather(
   field_rasters = FALSE,
   ignore_bad_classes,
   delete_bad_classes = FALSE,
+  drop_errors = FALSE,
+  make_water = FALSE,
   replace_ground_truth,
   replace_caches
 )
@@ -81,6 +83,17 @@ do_gather(
   counts are summarized loudly in the log. Use with care: this silently
   shrinks your ground truth for the run, so check the log. Can't be used
   with `ignore_bad_classes`.
+
+- drop_errors:
+
+  If TRUE, drop field shapes flagged as errors in the field data errors
+  report. See
+  [`gather()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/gather.md).
+
+- make_water:
+
+  If TRUE, replace field water samples with synthetic water plots. See
+  [`gather()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/gather.md).
 
 - replace_ground_truth:
 
