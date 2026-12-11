@@ -14,6 +14,7 @@ gather(
   field_rasters = FALSE,
   ignore_bad_classes = FALSE,
   delete_bad_classes = FALSE,
+  make_water = FALSE,
   replace_ground_truth = FALSE,
   replace_caches = FALSE,
   resources = NULL,
@@ -59,6 +60,11 @@ attention, because bad classes will crash \code{do_map} down the line.}
 \code{classes.txt}, rather than throwing an error. Deleted classes and poly counts are summarized
 loudly in the log. Use with care: this silently shrinks your ground truth for the run, so
 check the log. Can't be used with \code{ignore_bad_classes}.}
+
+\item{make_water}{If TRUE, replace field water samples with synthetic water plots, after
+processing imagery and field data. Runs \code{\link[=make_water_polys]{make_water_polys()}} if the site's water polys
+don't exist or were made with different parameters (labeled polys are never replaced), then
+\code{\link[=make_water_plots]{make_water_plots()}}. Parameters are in the \code{make_water} block in \code{pars.yml}.}
 
 \item{replace_ground_truth}{If TRUE, replace ground truth data}
 

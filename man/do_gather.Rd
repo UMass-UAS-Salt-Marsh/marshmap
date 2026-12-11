@@ -14,6 +14,7 @@ do_gather(
   field_rasters = FALSE,
   ignore_bad_classes,
   delete_bad_classes = FALSE,
+  make_water = FALSE,
   replace_ground_truth,
   replace_caches
 )
@@ -53,6 +54,9 @@ attention, because bad classes will crash \code{do_map} down the line.}
 \code{classes.txt}, rather than throwing an error. Deleted classes and poly counts are summarized
 loudly in the log. Use with care: this silently shrinks your ground truth for the run, so
 check the log. Can't be used with \code{ignore_bad_classes}.}
+
+\item{make_water}{If TRUE, replace field water samples with synthetic water plots. See
+\code{\link[=gather]{gather()}}.}
 
 \item{replace_ground_truth}{If TRUE, replace ground truth data}
 

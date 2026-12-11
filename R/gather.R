@@ -120,6 +120,10 @@
 #'    `classes.txt`, rather than throwing an error. Deleted classes and poly counts are summarized
 #'    loudly in the log. Use with care: this silently shrinks your ground truth for the run, so
 #'    check the log. Can't be used with `ignore_bad_classes`.
+#' @param make_water If TRUE, replace field water samples with synthetic water plots, after
+#'    processing imagery and field data. Runs [make_water_polys()] if the site's water polys
+#'    don't exist or were made with different parameters (labeled polys are never replaced), then
+#'    [make_water_plots()]. Parameters are in the `make_water` block in `pars.yml`.
 #' @param replace_ground_truth If TRUE, replace ground truth data
 #' @param replace_caches If TRUE, all cached images (used for `screen`) are replaced
 #' @param resources Slurm launch resources. See \link[slurmcollie]{launch}. These take priority
@@ -136,7 +140,7 @@
 gather <- function(site, pattern = '', 
                    update = TRUE, check = FALSE, drone = TRUE, field = TRUE,
                    field_rasters = FALSE, ignore_bad_classes = FALSE, delete_bad_classes = FALSE,
-                   replace_ground_truth = FALSE, replace_caches = FALSE, 
+                   make_water = FALSE, replace_ground_truth = FALSE, replace_caches = FALSE, 
                    resources = NULL, local = FALSE, trap = TRUE, comment = NULL) {
    
    
@@ -165,6 +169,7 @@ gather <- function(site, pattern = '',
                           field = field, field_rasters = field_rasters,
                           ignore_bad_classes = ignore_bad_classes,
                           delete_bad_classes = delete_bad_classes,
+                          make_water = make_water,
                           replace_ground_truth = replace_ground_truth,
                           replace_caches = replace_caches), 
           finish = 'gather_finish',

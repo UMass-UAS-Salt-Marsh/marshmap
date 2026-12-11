@@ -14,6 +14,8 @@ export(do_derive)
 export(do_fit)
 export(do_gather)
 export(do_layer)
+export(do_make_water_plots)
+export(do_make_water_polys)
 export(do_map)
 export(do_mosaic)
 export(do_train)
@@ -37,6 +39,8 @@ export(gather_finish)
 export(importance)
 export(init)
 export(layer)
+export(make_water_plots)
+export(make_water_polys)
 export(maketiles)
 export(map)
 export(map_finish)
@@ -151,15 +155,19 @@ importFrom(sf,
   st_area,
   st_as_sf,
   st_buffer,
+  st_cast,
   st_centroid,
+  st_collection_extract,
   st_coordinates,
   st_crop,
   st_crs,
+  st_distance,
   st_drop_geometry,
   st_geometry,
   st_geometry_type,
   st_intersection,
   st_intersects,
+  st_is_empty,
   st_is_valid,
   st_layers,
   st_linestring,
@@ -168,6 +176,7 @@ importFrom(sf,
   st_nearest_feature,
   st_point,
   st_read,
+  st_sample,
   st_sf,
   st_sfc,
   st_transform,
@@ -222,10 +231,12 @@ importFrom(terra,
   crop,
   crs,
   datatype,
+  disagg,
   expanse,
   ext,
   focal,
   global,
+  ifel,
   levels,
   lines,
   map.pal,

@@ -35,6 +35,8 @@
 #'    `classes.txt`, rather than throwing an error. Deleted classes and poly counts are summarized
 #'    loudly in the log. Use with care: this silently shrinks your ground truth for the run, so
 #'    check the log. Can't be used with `ignore_bad_classes`.
+#' @param make_water If TRUE, replace field water samples with synthetic water plots. See
+#'    [gather()].
 #' @param replace_ground_truth If TRUE, replace ground truth data
 #' @param replace_caches If TRUE, all cached images (used for `screen`) are replaced
 #' @importFrom terra project rast crs writeRaster mask crop resample rasterize vect datatype
@@ -50,12 +52,9 @@
 
 do_gather <- function(site, pattern = '', 
                       update, check, drone = TRUE, field, field_rasters = FALSE,
-                      ignore_bad_classes, delete_bad_classes = FALSE, replace_ground_truth, replace_caches) {
+                      ignore_bad_classes, delete_bad_classes = FALSE, make_water = FALSE,
+                      replace_ground_truth, replace_caches) {
    
-   
-   shuffle <- function(x)                                                           # provide shuffled validation indices stratified by subclasses x
-      ave(seq_along(x), x, 
-          FUN = function(y) base::sample(rep_len(1:10, length(y))))
    
    start <- Sys.time()
    count <- NULL
@@ -313,9 +312,10 @@ do_gather <- function(site, pattern = '',
                }
                
                shp$poly <- 1:nrow(shp)                                              #       add unique poly ids
+               shp$source <- 'field'                                                #       and mark as field data (vs. synthetic water plots)
 
                for(j in 1:5)                                                        #       add 5 _bypoly columns
-                  shp[[paste0('bypoly', sprintf('%02d', j))]] <- shuffle(shp$subclass)
+                  shp[[paste0('bypoly', sprintf('%02d', j))]] <- shuffle_folds(shp$subclass)
 
                if(!is.null(shp$reject)) {                                           #       if there's a reject column (old_transects),
                   tr_rejname <- paste0(toupper(sites$site[i]), '_transects_incl_rejects.gpkg')
@@ -424,6 +424,12 @@ do_gather <- function(site, pattern = '',
       
       if(drone)
          flights_prep(site, replace_caches = replace_caches)                        #    now count missing values and cache images for screen
+      
+      if(make_water && !check) {                                                    #    replace field water with synthetic water plots
+         message(' Making synthetic water plots')
+         do_make_water_polys(sites$site[i], if_needed = TRUE)
+         do_make_water_plots(sites$site[i])
+      }
       
       message('Finished with site ', sites$site[i])
    }
