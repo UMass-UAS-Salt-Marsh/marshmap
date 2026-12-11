@@ -20,12 +20,15 @@ by \code{errors_report} in the \code{gather} block of \code{pars.yml}) and drops
 \code{severity = ERROR}. Warnings are kept.
 }
 \details{
-The report's \code{fid} and \code{fids_in_shape} refer to rows of raw GPS points before they were
-assembled into shapes, so they don't match anything in the transects GeoPackage. Instead,
-shapes are matched on \code{layer} and \code{shape_number} (\code{polygonnum} in the field data). As a
-sanity check, the report's \code{point_number} should fall within the shape's \code{minpointnum} to
-\code{maxpointnum}; mismatches are reported but the shape is still dropped.
+Shapes are matched on raw point fids: the report's \code{fids_in_shape} against the field data's
+\code{SourceFIDs} (both comma-separated lists of the fids of the raw GPS points that make up each
+shape). A shape is dropped if any of its source fids are in an error. As a sanity check,
+matched shapes should have the same \code{layer} as the error; mismatches are reported but the
+shape is still dropped. Errors that match no shape are reported.
 
-Requires \code{field_style = transects} (the field data must have \code{layer} and \code{polygonnum}).
+If the field data don't have \code{SourceFIDs} (older transects files), shapes are matched on
+\code{layer} and \code{shape_number} (\code{polygonnum} in the field data) instead.
+
+Requires \code{field_style = transects}.
 }
 \keyword{internal}

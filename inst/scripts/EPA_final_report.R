@@ -37,5 +37,6 @@ train('primary_wes')
 
 
 
+# gather with synthetic water plots
+gather('ess', drone = FALSE, drop_errors = TRUE, make_water = TRUE, delete_bad_classes = TRUE)
 
-gather('ess', drone = FALSE, drop_errors = TRUE, make_water = TRUE)

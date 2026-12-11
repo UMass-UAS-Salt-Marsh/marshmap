@@ -4,13 +4,16 @@
 #' by `errors_report` in the `gather` block of `pars.yml`) and drops field shapes with
 #' `severity = ERROR`. Warnings are kept.
 #'
-#' The report's `fid` and `fids_in_shape` refer to rows of raw GPS points before they were
-#' assembled into shapes, so they don't match anything in the transects GeoPackage. Instead,
-#' shapes are matched on `layer` and `shape_number` (`polygonnum` in the field data). As a
-#' sanity check, the report's `point_number` should fall within the shape's `minpointnum` to
-#' `maxpointnum`; mismatches are reported but the shape is still dropped.
+#' Shapes are matched on raw point fids: the report's `fids_in_shape` against the field data's
+#' `SourceFIDs` (both comma-separated lists of the fids of the raw GPS points that make up each
+#' shape). A shape is dropped if any of its source fids are in an error. As a sanity check,
+#' matched shapes should have the same `layer` as the error; mismatches are reported but the
+#' shape is still dropped. Errors that match no shape are reported.
 #'
-#' Requires `field_style = transects` (the field data must have `layer` and `polygonnum`).
+#' If the field data don't have `SourceFIDs` (older transects files), shapes are matched on
+#' `layer` and `shape_number` (`polygonnum` in the field data) instead.
+#'
+#' Requires `field_style = transects`.
 #'
 #' @param shp `sf` field shapes for one site, from `read_field`
 #' @param site Site abbreviation
@@ -25,9 +28,6 @@ drop_field_errors <- function(shp, site) {
    f <- file.path(the$parsdir, if(is.null(the$gather$errors_report)) 'errors_report.csv' else the$gather$errors_report)
    if(!file.exists(f))
       stop('drop_errors = TRUE, but errors report ', f, ' not found')
-   if(is.null(shp$layer) || is.null(shp$polygonnum))
-      stop('drop_errors requires field data with layer and polygonnum (field_style = transects)')
-
    e <- read.csv(f, fileEncoding = 'UTF-8-BOM')
    names(e) <- tolower(names(e))
    e <- e[toupper(e$severity) == 'ERROR' & toupper(e$site) == toupper(site), ]
@@ -35,27 +35,44 @@ drop_field_errors <- function(shp, site) {
       message('   No errors in ', basename(f), ' for site ', toupper(site))
       return(shp)
    }
+   ename <- paste0(e$layer, ' shape ', e$shape_number)
 
-   key <- paste(shp$layer, shp$polygonnum, sep = '|')
-   ekey <- unique(paste(e$layer, e$shape_number, sep = '|'))
-   i <- match(paste(e$layer, e$shape_number, sep = '|'), key)
+   if(!is.null(shp$sourcefids)) {                                             # ---- match on raw point fids ----
+      fids <- function(x)                                                     #    parse comma-separated fid lists
+         lapply(strsplit(as.character(x), '[^0-9]+'), function(z) as.integer(z[z != '']))
+      sf_ids <- fids(shp$sourcefids)
+      ef_ids <- fids(ifelse(is.na(e$fids_in_shape) | e$fids_in_shape == '', e$fid, e$fids_in_shape))
+      owner <- rep(seq_along(sf_ids), lengths(sf_ids))                        #    shape for each source fid
+      flat <- unlist(sf_ids)
+      hits <- lapply(ef_ids, function(z) unique(owner[flat %in% z]))          #    shapes for each error
+      found <- lengths(hits) > 0
+      drop <- seq_len(nrow(shp)) %in% unlist(hits)
+      how <- 'SourceFIDs'
 
-   ok <- !is.na(i)                                                            # sanity check: point_number within shape
-   bad_pt <- ok & !is.na(e$point_number) &
-      (e$point_number < shp$minpointnum[i] | e$point_number > shp$maxpointnum[i])
-   if(any(bad_pt, na.rm = TRUE))
-      message('   *** ', sum(bad_pt, na.rm = TRUE), ' error rows have point numbers outside their shape\'s ',
-              'point range (dropping anyway): ',
-              paste0(e$layer[which(bad_pt)], ' shape ', e$shape_number[which(bad_pt)], collapse = ', '))
+      if(!is.null(shp$layer)) {                                               #    sanity check: layers agree
+         bad <- vapply(seq_along(hits), function(k)
+            any(!is.na(shp$layer[hits[[k]]]) & shp$layer[hits[[k]]] != e$layer[k]), logical(1))
+         if(any(bad))
+            message('   *** ', sum(bad), ' errors matched shapes in a different layer (dropping anyway): ',
+                    paste(ename[bad], collapse = ', '))
+      }
+   }
+   else {                                                                     # ---- older files: match on layer and shape number ----
+      if(is.null(shp$layer) || is.null(shp$polygonnum))
+         stop('drop_errors requires field data with SourceFIDs, or layer and polygonnum (field_style = transects)')
+      key <- paste(shp$layer, shp$polygonnum, sep = '|')
+      ekey <- paste(e$layer, e$shape_number, sep = '|')
+      found <- ekey %in% key
+      drop <- key %in% ekey
+      how <- 'layer and shape number'
+   }
 
-   drop <- key %in% ekey
-   n <- table(e$error_type[!duplicated(paste(e$layer, e$shape_number))])
-   message('   Dropping ', sum(drop), ' field shapes flagged as errors in ', basename(f), ' (',
-           paste0(names(n), ': ', n, collapse = ', '), ')')
-   if(any(!ok))
-      message('   *** ', length(unique(paste(e$layer, e$shape_number)[!ok])),
-              ' error shapes not found in field data: ',
-              paste(unique(paste0(e$layer[!ok], ' shape ', e$shape_number[!ok])), collapse = ', '))
+   n <- table(e$error_type)
+   message('   Dropping ', sum(drop), ' field shapes for ', nrow(e), ' errors in ', basename(f),
+           ' (', paste0(names(n), ': ', n, collapse = ', '), '), matched on ', how)
+   if(any(!found))
+      message('   *** ', sum(!found), ' errors not found in field data: ',
+              paste(unique(ename[!found]), collapse = ', '))
 
    shp[!drop, ]
 }

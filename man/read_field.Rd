@@ -33,8 +33,9 @@ Field styles:
 \item \code{old_transects} One shapefile per site of already-buffered polygons (deprecated). \code{path} is
 the site's shapefile. Missing years are filled from \code{targetyear} if present, and any left
 missing are set to 0.
-\item \code{transects} One GeoPackage for all sites, with raw field geometry in three layers
-(\code{shapes_points}, \code{shapes_lines}, \code{shapes_polygons}). Points and lines are buffered here;
+\item \code{transects} One GeoPackage for all sites, with raw field geometry in layers of points,
+lines, and polygons (\code{all_points}, \code{all_lines}, \code{all_polygons}, plus optionally
+\code{all_multipoints}; older files use \code{shapes_points}, \code{shapes_lines}, \code{shapes_polygons}). Points and lines are buffered here;
 see \link{buffer_field_shapes}. Polygons (photo-interpreted water features) are used as
 drawn.
 \item \code{plots} One GeoPackage for all sites with a plot for each sample (2026 on). Points are

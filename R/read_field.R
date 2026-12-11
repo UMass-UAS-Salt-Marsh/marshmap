@@ -11,8 +11,9 @@
 #' - `old_transects` One shapefile per site of already-buffered polygons (deprecated). `path` is
 #'   the site's shapefile. Missing years are filled from `targetyear` if present, and any left
 #'   missing are set to 0.
-#' - `transects` One GeoPackage for all sites, with raw field geometry in three layers
-#'   (`shapes_points`, `shapes_lines`, `shapes_polygons`). Points and lines are buffered here;
+#' - `transects` One GeoPackage for all sites, with raw field geometry in layers of points,
+#'   lines, and polygons (`all_points`, `all_lines`, `all_polygons`, plus optionally
+#'   `all_multipoints`; older files use `shapes_points`, `shapes_lines`, `shapes_polygons`). Points and lines are buffered here;
 #'   see [buffer_field_shapes]. Polygons (photo-interpreted water features) are used as
 #'   drawn.
 #' - `plots` One GeoPackage for all sites with a plot for each sample (2026 on). Points are
@@ -67,9 +68,11 @@ read_field <- function(path, style, site, buffer) {
 
 #' Buffer raw field shapes from the all-sites transects GeoPackage
 #'
-#' Reads the three layers of raw field geometry for one site and buffers them:
+#' Reads the layers of raw field geometry for one site and buffers them. Layers are named
+#' `all_points`, `all_lines`, `all_polygons`, and optionally `all_multipoints` (current files), or
+#' `shapes_points`, `shapes_lines`, and `shapes_polygons` (older files).
 #'
-#'  - points are buffered by `buffer`, giving circles of radius `buffer`;
+#'  - points (and multipoints) are buffered by `buffer`, giving circles of radius `buffer`;
 #'  - lines are shortened by `buffer` at each end and then buffered by `buffer`, giving
 #'    transects `2 * buffer` wide with rounded ends that reach the ends of the original line.
 #'    Lines too short to shorten collapse to their midpoint, giving a circle;
@@ -77,30 +80,44 @@ read_field <- function(path, style, site, buffer) {
 #'
 #' Shared by [read_field] (via `gather`) and [fieldinfo].
 #'
-#' @param file GeoPackage with layers `shapes_points`, `shapes_lines`, and `shapes_polygons`
+#' @param file GeoPackage with layers of points, lines, and polygons
 #' @param site Site abbreviation, matched case-insensitively to the `site` field
 #' @param buffer Buffer radius (m) for points and lines, and distance lines are shortened at
 #'   each end
 #' @param polygons If TRUE, include polygons; if FALSE, drop them
 #' @returns `sf` object of buffered field shapes for the site, with cleaned field names
 #' @importFrom sf st_read st_zm st_buffer st_make_valid st_geometry st_geometry<- st_sfc st_crs
+#'    st_layers
 #' @keywords internal
 
 
 buffer_field_shapes <- function(file, site, buffer, polygons = TRUE) {
 
 
-   get <- function(layer) {                                                             # read one layer, keeping just this site
+   layers <- st_layers(file)$name
+   get <- function(kind, required = TRUE) {                                             # read one layer, keeping just this site
+      layer <- intersect(paste0(c('all_', 'shapes_'), kind), layers)[1]                 #    current or older layer name
+      if(is.na(layer)) {
+         if(required)
+            stop('Field GeoPackage ', basename(file), ' has no all_', kind, ' or shapes_', kind,
+                 ' layer (layers are ', paste(layers, collapse = ', '), ')')
+         return(NULL)
+      }
       z <- st_read(file, layer = layer, promote_to_multi = FALSE, quiet = TRUE)
       z <- clean_field_names(st_zm(z, drop = TRUE))                                     #    we don't want Z values!
       z[!is.na(z$site) & toupper(z$site) == toupper(site), ]
    }
 
 
-   pts <- get('shapes_points')                                                          # points: buffer to circles
+   pts <- get('points')                                                                 # points: buffer to circles
    st_geometry(pts) <- st_buffer(st_geometry(pts), buffer)
+   mpts <- get('multipoints', required = FALSE)                                         # multipoints (if any): buffer too
+   if(!is.null(mpts) && nrow(mpts) > 0) {
+      st_geometry(mpts) <- st_buffer(st_geometry(mpts), buffer)
+      pts <- rbind(pts, mpts)
+   }
 
-   lns <- get('shapes_lines')                                                           # lines: shorten at both ends and then buffer,
+   lns <- get('lines')                                                           # lines: shorten at both ends and then buffer,
    g <- st_geometry(lns)                                                                #    giving transects with rounded ends
    if(length(g) > 0)                                                                    #    reaching the ends of the original line
       g <- st_sfc(lapply(g, shorten_line, d = buffer), crs = st_crs(g))
@@ -108,7 +125,7 @@ buffer_field_shapes <- function(file, site, buffer, polygons = TRUE) {
 
    z <- rbind(pts, lns)
    if(polygons)                                                                         # polygons: use as drawn, once repaired
-      z <- rbind(z, st_make_valid(get('shapes_polygons')))
+      z <- rbind(z, st_make_valid(get('polygons')))
 
    z
 }

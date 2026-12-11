@@ -7,7 +7,7 @@
 buffer_field_shapes(file, site, buffer, polygons = TRUE)
 }
 \arguments{
-\item{file}{GeoPackage with layers \code{shapes_points}, \code{shapes_lines}, and \code{shapes_polygons}}
+\item{file}{GeoPackage with layers of points, lines, and polygons}
 
 \item{site}{Site abbreviation, matched case-insensitively to the \code{site} field}
 
@@ -20,11 +20,13 @@ each end}
 \code{sf} object of buffered field shapes for the site, with cleaned field names
 }
 \description{
-Reads the three layers of raw field geometry for one site and buffers them:
+Reads the layers of raw field geometry for one site and buffers them. Layers are named
+\code{all_points}, \code{all_lines}, \code{all_polygons}, and optionally \code{all_multipoints} (current files), or
+\code{shapes_points}, \code{shapes_lines}, and \code{shapes_polygons} (older files).
 }
 \details{
 \itemize{
-\item points are buffered by \code{buffer}, giving circles of radius \code{buffer};
+\item points (and multipoints) are buffered by \code{buffer}, giving circles of radius \code{buffer};
 \item lines are shortened by \code{buffer} at each end and then buffered by \code{buffer}, giving
 transects \code{2 * buffer} wide with rounded ends that reach the ends of the original line.
 Lines too short to shorten collapse to their midpoint, giving a circle;
