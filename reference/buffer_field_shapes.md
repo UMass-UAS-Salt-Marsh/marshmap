@@ -1,7 +1,9 @@
 # Buffer raw field shapes from the all-sites transects GeoPackage
 
-Reads the three layers of raw field geometry for one site and buffers
-them:
+Reads the layers of raw field geometry for one site and buffers them.
+Layers are named `all_points`, `all_lines`, `all_polygons`, and
+optionally `all_multipoints` (current files), or `shapes_points`,
+`shapes_lines`, and `shapes_polygons` (older files).
 
 ## Usage
 
@@ -13,8 +15,7 @@ buffer_field_shapes(file, site, buffer, polygons = TRUE)
 
 - file:
 
-  GeoPackage with layers `shapes_points`, `shapes_lines`, and
-  `shapes_polygons`
+  GeoPackage with layers of points, lines, and polygons
 
 - site:
 
@@ -36,7 +37,8 @@ names
 
 ## Details
 
-- points are buffered by `buffer`, giving circles of radius `buffer`;
+- points (and multipoints) are buffered by `buffer`, giving circles of
+  radius `buffer`;
 
 - lines are shortened by `buffer` at each end and then buffered by
   `buffer`, giving transects `2 * buffer` wide with rounded ends that

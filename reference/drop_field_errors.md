@@ -27,12 +27,16 @@ drop_field_errors(shp, site)
 
 ## Details
 
-The report's `fid` and `fids_in_shape` refer to rows of raw GPS points
-before they were assembled into shapes, so they don't match anything in
-the transects GeoPackage. Instead, shapes are matched on `layer` and
-`shape_number` (`polygonnum` in the field data). As a sanity check, the
-report's `point_number` should fall within the shape's `minpointnum` to
-`maxpointnum`; mismatches are reported but the shape is still dropped.
+Shapes are matched on raw point fids: the report's `fids_in_shape`
+against the field data's `SourceFIDs` (both comma-separated lists of the
+fids of the raw GPS points that make up each shape). A shape is dropped
+if any of its source fids are in an error. As a sanity check, matched
+shapes should have the same `layer` as the error; mismatches are
+reported but the shape is still dropped. Errors that match no shape are
+reported.
 
-Requires `field_style = transects` (the field data must have `layer` and
-`polygonnum`).
+If the field data don't have `SourceFIDs` (older transects files),
+shapes are matched on `layer` and `shape_number` (`polygonnum` in the
+field data) instead.
+
+Requires `field_style = transects`.

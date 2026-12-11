@@ -84,8 +84,9 @@ for <code>plots</code>.</p></dd>
     <p>Field styles:</p><ul><li><p><code>old_transects</code> One shapefile per site of already-buffered polygons (deprecated). <code>path</code> is
 the site's shapefile. Missing years are filled from <code>targetyear</code> if present, and any left
 missing are set to 0.</p></li>
-<li><p><code>transects</code> One GeoPackage for all sites, with raw field geometry in three layers
-(<code>shapes_points</code>, <code>shapes_lines</code>, <code>shapes_polygons</code>). Points and lines are buffered here;
+<li><p><code>transects</code> One GeoPackage for all sites, with raw field geometry in layers of points,
+lines, and polygons (<code>all_points</code>, <code>all_lines</code>, <code>all_polygons</code>, plus optionally
+<code>all_multipoints</code>; older files use <code>shapes_points</code>, <code>shapes_lines</code>, <code>shapes_polygons</code>). Points and lines are buffered here;
 see <a href="buffer_field_shapes.html">buffer_field_shapes</a>. Polygons (photo-interpreted water features) are used as
 drawn.</p></li>
 <li><p><code>plots</code> One GeoPackage for all sites with a plot for each sample (2026 on). Points are

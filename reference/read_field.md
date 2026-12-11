@@ -47,8 +47,10 @@ Field styles:
   from `targetyear` if present, and any left missing are set to 0.
 
 - `transects` One GeoPackage for all sites, with raw field geometry in
-  three layers (`shapes_points`, `shapes_lines`, `shapes_polygons`).
-  Points and lines are buffered here; see
+  layers of points, lines, and polygons (`all_points`, `all_lines`,
+  `all_polygons`, plus optionally `all_multipoints`; older files use
+  `shapes_points`, `shapes_lines`, `shapes_polygons`). Points and lines
+  are buffered here; see
   [buffer_field_shapes](https://umass-uas-salt-marsh.github.io/marshmap/reference/buffer_field_shapes.md).
   Polygons (photo-interpreted water features) are used as drawn.
 
