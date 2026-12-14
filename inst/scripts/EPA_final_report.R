@@ -40,3 +40,8 @@ train('primary_wes')
 # gather with synthetic water plots
 gather('ess', drone = FALSE, drop_errors = TRUE, make_water = TRUE, delete_bad_classes = TRUE)
 
+
+
+# on marsh02
+train('primary_ess', train = 'train_ess_1', local = TRUE)      # omit high tide ortho
+train('primary_ess', train = 'train_ess_2', local = TRUE, comment = 'just NIR for high tide')

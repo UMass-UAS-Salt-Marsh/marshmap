@@ -23,6 +23,9 @@ unet_use_orthos <- function(config, patches_dir) {
    ortho <- unet_ortho_files(sub(':[0-9]+$', '', use))                         # ortho part, with .tif
    band <- ifelse(is_band, sub('.*:', '', use), NA)
 
+   if(is.null(config$orthos))
+      stop('Model has no orthos. use_orthos goes in the train .yml, and selects a subset of the model\'s orthos.')
+
    orthos <- unet_ortho_files(config$orthos)
    bad <- unique(ortho[!ortho %in% orthos])
    if(length(bad) > 0)
@@ -37,7 +40,7 @@ unet_use_orthos <- function(config, patches_dir) {
    all_orthos <- sub(':[0-9]+$', '', all_names)
 
    want <- c(all_names[all_orthos %in% ortho[!is_band]],                     # every band of whole-ortho entries
-             paste0(ortho[is_band], ':', band[is_band]))                       # plus single bands
+             if(any(is_band)) paste0(ortho[is_band], ':', band[is_band]))      # plus single bands (guard: paste0 of empty vectors gives ':')
    missing <- unique(want[!want %in% all_names])
    if(length(missing) > 0)
       stop('use_orthos selects channels that aren\'t in the prepped data (bad band number, or rerun unet_prep?):\n   ',
