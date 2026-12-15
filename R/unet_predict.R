@@ -35,32 +35,46 @@ unet_predict <- function(model_file, data_dir, site, dataset = 'test') {
    # Convert to R format
    # Flatten to vectors for easier confusion matrix creation
    labeled_idx <- results$masks == 1
-   
-   predictions_labeled <- results$predictions[labeled_idx]
-   labels_labeled <- results$labels[labeled_idx]
-   original_classes <- results$original_classes
-   
-   # Map back to original classes
-   pred_original <- original_classes[predictions_labeled + 1]  # +1 for R indexing
-   label_original <- original_classes[labels_labeled + 1]
-   
-   # Remove any that are still 255 (shouldn't happen but just in case)
-   valid <- label_original %in% original_classes
-   pred_original <- pred_original[valid]
-   label_original <- label_original[valid]
+   f <- unet_class_factors(results$predictions[labeled_idx], results$labels[labeled_idx], results$original_classes)
    
    message('\nPrediction complete!')
-   message('  Total labeled pixels: ', length(label_original))
-   message('  Overall CCR: ', round(100 * mean(pred_original == label_original), 2), '%')
+   message('  Total labeled pixels: ', length(f$labels))
+   message('  Overall CCR: ', round(100 * mean(f$predictions == f$labels), 2), '%')
    
    
    # Return as factors for caret::confusionMatrix
    list(
-      predictions = factor(pred_original, levels = original_classes),
-      labels = factor(label_original, levels = original_classes),
+      predictions = f$predictions,
+      labels = f$labels,
       predictions_array = results$predictions,  # Full arrays if needed
       labels_array = results$labels,
       masks_array = results$masks,
       probabilities = results$probabilities
    )
+}
+
+
+
+#' Map 0-based U-Net predictions and labels to factors of the original classes
+#'
+#' Used by [unet_predict()] and [unet_perm_importance()] so both build confusion matrices
+#' from the same factors.
+#'
+#' @param preds Vector of 0-based predicted classes for labeled pixels
+#' @param labels Vector of 0-based true labels for the same pixels
+#' @param original_classes Original class numbers, in model order
+#' @returns List of `predictions` and `labels`, factors with levels `original_classes`
+#' @keywords internal
+
+
+unet_class_factors <- function(preds, labels, original_classes) {
+
+
+   pred_original <- original_classes[preds + 1]                   # +1 for R indexing
+   label_original <- original_classes[labels + 1]
+
+   valid <- label_original %in% original_classes                  # remove any that are still 255 (shouldn't happen but just in case)
+
+   list(predictions = factor(pred_original[valid], levels = original_classes),
+        labels = factor(label_original[valid], levels = original_classes))
 }

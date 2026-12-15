@@ -70,6 +70,10 @@
 #' @param result Name of the fit subdirectory within `<model>/` where this training run's results
 #'    are stored (default `"fit"`). Use different names (e.g. `"fit01"`, `"fit02"`) to store
 #'    multiple training runs on the same source patches.
+#' @param importance If TRUE, compute permutation importance after training (see
+#'    [unet_importance()]): how much test CCR, Kappa, and per-class F1 drop when each group of
+#'    channels is scrambled. Written to `permutation_importance.csv` in the fit directory and
+#'    printed by [assess()]. Adds a few minutes of GPU time. Default FALSE.
 #' @param requirecuda If TRUE (default), abort immediately if CUDA is not available rather than
 #'    silently falling back to CPU. Set to FALSE only for testing without a GPU.
 #' @param local If TRUE, run locally; otherwise, spawn a batch run on Unity
@@ -83,7 +87,7 @@
 #' @export
 
 
-do_train <- function(model, train, result = 'fit', fitid = NULL, requirecuda = TRUE) {
+do_train <- function(model, train, result = 'fit', fitid = NULL, importance = FALSE, requirecuda = TRUE) {
 
    
    cuda_check(requirecuda)                                                          # make sure CUDA is available
@@ -187,6 +191,11 @@ do_train <- function(model, train, result = 'fit', fitid = NULL, requirecuda = T
    if (isTRUE(config$plot_curves)) {
       unet_training_plot(all_metrics, config, fit_dir, config$site)
    }
+
+
+   # ── Permutation importance (optional) ─────────────────────────────────────────
+   if (isTRUE(importance))
+      unet_perm_importance(fit_dir)
 
 
    # ── Write temp results file for train_finish ──────────────────────────────────

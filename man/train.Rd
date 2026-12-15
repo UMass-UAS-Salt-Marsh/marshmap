@@ -8,6 +8,7 @@ train(
   model,
   train = "train",
   result = NULL,
+  importance = FALSE,
   requirecuda = TRUE,
   resources = NULL,
   local = FALSE,
@@ -88,6 +89,11 @@ for the model's \code{classes}, so that's an error; use \code{use_classes} inste
 \item{result}{Name for this training run's result subdirectory. If NULL (default), automatically
 increments to the next available \code{fitNN} name (e.g. \code{"fit01"}, \code{"fit02"}). Specify explicitly
 to overwrite an existing run.}
+
+\item{importance}{If TRUE, compute permutation importance after training (see
+\code{\link[=unet_importance]{unet_importance()}}): how much test CCR, Kappa, and per-class F1 drop when each group of
+channels is scrambled. Written to \code{permutation_importance.csv} in the fit directory and
+printed by \code{\link[=assess]{assess()}}. Adds a few minutes of GPU time. Default FALSE.}
 
 \item{requirecuda}{If TRUE (default), abort immediately if CUDA is not available rather than
 silently falling back to CPU. Set to FALSE only for testing without a GPU.}

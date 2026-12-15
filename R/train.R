@@ -68,6 +68,10 @@
 #' @param result Name for this training run's result subdirectory. If NULL (default), automatically
 #'    increments to the next available `fitNN` name (e.g. `"fit01"`, `"fit02"`). Specify explicitly
 #'    to overwrite an existing run.
+#' @param importance If TRUE, compute permutation importance after training (see
+#'    [unet_importance()]): how much test CCR, Kappa, and per-class F1 drop when each group of
+#'    channels is scrambled. Written to `permutation_importance.csv` in the fit directory and
+#'    printed by [assess()]. Adds a few minutes of GPU time. Default FALSE.
 #' @param requirecuda If TRUE (default), abort immediately if CUDA is not available rather than
 #'    silently falling back to CPU. Set to FALSE only for testing without a GPU.
 #' @param resources Slurm launch resources. See \link[slurmcollie]{launch}. These take priority
@@ -85,7 +89,7 @@
 #' @export
 
 
-train <- function(model, train = 'train', result = NULL, requirecuda = TRUE, resources = NULL, local = FALSE, trap = TRUE, comment = NULL) {
+train <- function(model, train = 'train', result = NULL, importance = FALSE, requirecuda = TRUE, resources = NULL, local = FALSE, trap = TRUE, comment = NULL) {
 
 
    resources <- get_resources(resources, list(
@@ -155,7 +159,7 @@ train <- function(model, train = 'train', result = NULL, requirecuda = TRUE, res
    save_database('fdb')
 
 
-   launch('do_train', reps = model, repname = 'model', moreargs = list(train = train, result = result, fitid = the$fdb$id[i], requirecuda = requirecuda),
+   launch('do_train', reps = model, repname = 'model', moreargs = list(train = train, result = result, fitid = the$fdb$id[i], importance = importance, requirecuda = requirecuda),
           finish = 'train_finish', callerid = the$fdb$id[i],
           local = local, trap = trap, resources = resources, comment = comment)
 }

@@ -4,7 +4,14 @@
 \alias{do_train}
 \title{Train and assess U-Net model}
 \usage{
-do_train(model, train, result = "fit", fitid = NULL, requirecuda = TRUE)
+do_train(
+  model,
+  train,
+  result = "fit",
+  fitid = NULL,
+  importance = FALSE,
+  requirecuda = TRUE
+)
 }
 \arguments{
 \item{model}{The base name of a \code{.yml} file in \verb{<pars>/unet/} with model parameters. This
@@ -79,6 +86,11 @@ for the model's \code{classes}, so that's an error; use \code{use_classes} inste
 \item{result}{Name of the fit subdirectory within \verb{<model>/} where this training run's results
 are stored (default \code{"fit"}). Use different names (e.g. \code{"fit01"}, \code{"fit02"}) to store
 multiple training runs on the same source patches.}
+
+\item{importance}{If TRUE, compute permutation importance after training (see
+\code{\link[=unet_importance]{unet_importance()}}): how much test CCR, Kappa, and per-class F1 drop when each group of
+channels is scrambled. Written to \code{permutation_importance.csv} in the fit directory and
+printed by \code{\link[=assess]{assess()}}. Adds a few minutes of GPU time. Default FALSE.}
 
 \item{requirecuda}{If TRUE (default), abort immediately if CUDA is not available rather than
 silently falling back to CPU. Set to FALSE only for testing without a GPU.}

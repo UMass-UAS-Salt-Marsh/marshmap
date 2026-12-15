@@ -41,7 +41,8 @@ must conform with the original dataset.}
 
 \item{confusion}{Print the confusion matrix and complete statistics if TRUE}
 
-\item{importance}{Print variable importance if TRUE}
+\item{importance}{Print variable importance if TRUE. For U-Net fits, print permutation
+importance (from \code{\link[=unet_importance]{unet_importance()}} or \code{train(..., importance = TRUE)}) if it's been run}
 
 \item{freq}{Print empirical class frequency table (number of cases from training
 and holdout data by class) if TRUE}

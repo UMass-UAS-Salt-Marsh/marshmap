@@ -76,7 +76,8 @@
 #' @param top_importance Number of variables to keep for variable importance
 #' @param summary Print model summary info if TRUE
 #' @param confusion Print the confusion matrix and complete statistics if TRUE
-#' @param importance Print variable importance if TRUE
+#' @param importance Print variable importance if TRUE. For U-Net fits, print permutation
+#'    importance (from [unet_importance()] or `train(..., importance = TRUE)`) if it's been run
 #' @param freq Print empirical class frequency table (number of cases from training
 #'    and holdout data by class) if TRUE
 #' @param quiet If TRUE, don't print anything; just silently return stuff
@@ -107,6 +108,9 @@ assess <- function(fitid = NULL, model = NULL, newdata = NULL, site = NULL,
          lines <- readLines(sf)
          if(!quiet)
             cat(lines, sep = '\n')
+         pf <- file.path(resolve_dir(the$unetdir, the$fdb$site[frow]), the$fdb$datafile[frow], 'permutation_importance.csv')
+         if(importance & !quiet & file.exists(pf))                 # permutation importance, if it's been run
+            print_perm_importance(utils::read.csv(pf, stringsAsFactors = FALSE))
          return(invisible(lines))
       }
 
@@ -182,4 +186,33 @@ assess <- function(fitid = NULL, model = NULL, newdata = NULL, site = NULL,
    }
    
    invisible(list(confusion = confuse, importance = varimp, classfreq = classfreq))
+}
+
+
+#' Print a compact permutation importance table
+#'
+#' @param imp Data frame from `permutation_importance.csv` (see [unet_perm_importance()])
+#' @keywords internal
+
+
+print_perm_importance <- function(imp) {
+
+
+   w <- function(m, col) imp[imp$metric == m, col]
+   grp <- w('Kappa', 'group')
+   f1 <- imp[startsWith(imp$metric, 'F1_'), ]
+   tab <- data.frame(group = grp,
+                     type = w('Kappa', 'group_type'),
+                     dCCR = round(100 * w('CCR', 'drop_mean'), 1),
+                     dKappa = round(w('Kappa', 'drop_mean'), 3),
+                     sd = round(w('Kappa', 'drop_sd'), 3),
+                     dF1 = round(tapply(f1$drop_mean, factor(f1$group, levels = grp), mean, na.rm = TRUE), 3),
+                     check.names = FALSE)
+   names(tab)[3:6] <- c('CCR drop (%)', 'Kappa drop', 'SD', 'mean F1 drop')
+   tab <- tab[order(tab$`Kappa drop`, decreasing = TRUE), ]
+
+   cat(sprintf('\nPermutation importance (drop from baseline CCR = %.1f%%, Kappa = %.3f; %d repeats)\n',
+               100 * w('CCR', 'baseline')[1], w('Kappa', 'baseline')[1], imp$n_repeats[1]))
+   print(tab, row.names = FALSE)
+   invisible(tab)
 }

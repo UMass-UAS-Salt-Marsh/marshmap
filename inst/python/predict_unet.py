@@ -279,3 +279,114 @@ def predict_unet(model_file, data_dir, site, dataset='test'):
         'original_classes': original_classes,
         'config': config
     }
+
+
+def _predict_classes(model, patches, use_ordinal, device, batch_size=8):
+    """Predicted classes [N, H, W] for patches [N, H, W, C] (numpy), as in predict_unet"""
+    preds_all = []
+    with torch.no_grad():
+        for start in range(0, patches.shape[0], batch_size):
+            batch = torch.from_numpy(np.ascontiguousarray(patches[start:start + batch_size])).float()
+            batch = batch.permute(0, 3, 1, 2).to(device)               # [B, H, W, C] -> [B, C, H, W]
+            outputs = model(batch)
+            if use_ordinal:
+                B, C, H, W = outputs.shape
+                preds = corn_label_from_logits(outputs.permute(0, 2, 3, 1).reshape(-1, C)).reshape(B, H, W)
+            else:
+                preds = torch.argmax(outputs, dim=1)
+            preds_all.append(preds.cpu().numpy())
+            del batch, outputs, preds
+    return np.concatenate(preds_all, axis=0)
+
+
+def permutation_predict(model_file, data_dir, site, groups, n_repeats=3, seed=1, set_index=1,
+                        dataset='test', batch_size=8):
+    """Predictions with groups of channels permuted across patches, for permutation importance
+
+    Uses the same data, channel selection (use_orthos), label remapping (use_classes) and weights
+    as predict_unet. For each group and repeat, the group's channels are shuffled along the batch
+    axis (patch i gets the group's channels from patch perm[i]), with one permutation shared by
+    every channel in the group. Inference only; the model isn't refit.
+
+    Args:
+        model_file: Path to saved model (.pth file) for this cross-validation set
+        data_dir: Directory with this set's numpy files
+        site: Site name
+        groups: list of lists of 0-based channel indices (in the model's channel order)
+        n_repeats: number of permutations per group
+        seed: random seed; each (set, group, repeat) gets its own stream from [seed, set_index, group, repeat]
+        set_index: cross-validation set number (for the seed)
+        dataset: 'test' (as in the normal assessment) or 'validate'
+
+    Returns:
+        Dictionary with (all for labeled pixels, mask == 1, in the same order):
+            - labels: [n] true labels (0-based)
+            - baseline: [n] unpermuted predictions
+            - permuted: [n_groups, n_repeats, n] predictions with each group permuted
+    """
+    import json
+    import gc
+
+    fit_dir = os.path.dirname(os.path.dirname(model_file))
+    with open(os.path.join(fit_dir, f"unet_{site.upper()}_config.json")) as f:
+        config = json.load(f)
+    in_channels = config['in_channels']
+    num_classes = config['num_classes']
+    use_ordinal = config.get('use_ordinal', False)
+    if use_ordinal and not CORAL_AVAILABLE:
+        raise ImportError("This model uses ordinal regression but coral_pytorch is not installed.")
+
+    device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+
+    patches_path = os.path.join(data_dir, f"{site}_{dataset}_patches.npy")
+    meta_path = os.path.join(data_dir, f"{site}_metadata.json")
+    data_names = None
+    if os.path.exists(meta_path):
+        with open(meta_path) as f:
+            data_names = json.load(f).get('channel_names')
+    patches = np.load(patches_path, mmap_mode='r')
+    idx = model_channels(config.get('channel_names'), data_names, patches.shape[-1], in_channels, patches_path)
+    patches = np.load(patches_path) if idx is None else np.ascontiguousarray(patches[..., idx])
+    labels = np.load(os.path.join(data_dir, f"{site}_{dataset}_labels.npy"))
+    masks = np.load(os.path.join(data_dir, f"{site}_{dataset}_masks.npy"))
+    labels, masks = remap_labels(labels, masks, config.get('label_map'))
+    labeled = masks == 1
+
+    model = smp.Unet(encoder_name=config['encoder_name'], encoder_weights=None, in_channels=in_channels,
+                     classes=num_classes - 1 if use_ordinal else num_classes)
+    state_dict = torch.load(model_file, map_location=device)
+    if list(state_dict.keys())[0].startswith('module.'):
+        state_dict = {k.replace('module.', ''): v for k, v in state_dict.items()}
+    model.load_state_dict(state_dict)
+    model = model.to(device)
+    model.eval()
+
+    n_patches = patches.shape[0]
+    print(f"Set {set_index}: {n_patches} {dataset} patches, {int(labeled.sum()):,} labeled pixels, "
+          f"{len(groups)} groups x {n_repeats} repeats, device {device}")
+
+    baseline = _predict_classes(model, patches, use_ordinal, device, batch_size)[labeled].astype(np.int32)
+    permuted = np.empty((len(groups), n_repeats, baseline.shape[0]), dtype=np.int32)
+
+    for g, chans in enumerate(groups):
+        chans = [int(c) for c in np.atleast_1d(chans)]
+        original = patches[..., chans].copy()                         # the group's channels, to restore
+        for r in range(n_repeats):
+            rng = np.random.default_rng([int(seed), int(set_index), g, r])
+            perm = rng.permutation(n_patches)
+            patches[..., chans] = original[perm]                     # same permutation for every channel in group
+            preds = _predict_classes(model, patches, use_ordinal, device, batch_size)
+            permuted[g, r] = preds[labeled]
+            del preds, perm
+        patches[..., chans] = original                               # restore unpermuted data
+        del original
+        gc.collect()
+        if device.type == 'cuda':
+            torch.cuda.empty_cache()
+
+    out = {'labels': labels[labeled].astype(np.int32), 'baseline': baseline, 'permuted': permuted}
+    del patches, labels, masks, labeled, model, state_dict
+    gc.collect()
+    if device.type == 'cuda':
+        torch.cuda.empty_cache()
+    return out
