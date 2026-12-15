@@ -74,7 +74,10 @@ assess(
 
 - importance:
 
-  Print variable importance if TRUE
+  Print variable importance if TRUE. For U-Net fits, print permutation
+  importance (from
+  [`unet_importance()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/unet_importance.md)
+  or `train(..., importance = TRUE)`) if it's been run
 
 - freq:
 

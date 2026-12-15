@@ -19,6 +19,7 @@ do_unet_map(
   use_distance_weights = TRUE,
   mapid = NULL,
   fitid = NULL,
+  pretty_map = FALSE,
   requirecuda = TRUE,
   rep = NULL
 )
@@ -68,6 +69,11 @@ do_unet_map(
 - fitid:
 
   Fit database id (for reference / logging)
+
+- pretty_map:
+
+  If TRUE or a list of arguments, also make a PNG with
+  [`pretty_map()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/pretty_map.md)
 
 - requirecuda:
 

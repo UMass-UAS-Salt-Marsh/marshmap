@@ -15,6 +15,7 @@ map(
   which = "all",
   write_probs = FALSE,
   use_distance_weights = TRUE,
+  pretty_map = FALSE,
   requirecuda = TRUE,
   resources = NULL,
   local = FALSE,
@@ -67,6 +68,13 @@ map(
   distance to the nearest patch edge when averaging overlapping
   predictions, reducing visible tile seams. Set FALSE for uniform
   averaging. Ignored for RF/AdaBoost models.
+
+- pretty_map:
+
+  If TRUE, also make a PNG map for reports with
+  [`pretty_map()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/pretty_map.md).
+  May also be a list of arguments to `pretty_map`, e.g.,
+  `list(size = 4, legend = 'top left')`.
 
 - requirecuda:
 

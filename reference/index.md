@@ -31,6 +31,8 @@ with `local = TRUE`.
 - [`map()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/map.md)
   : Produce geoTIFF maps of predicted vegetation cover from fitted
   models
+- [`pretty_map()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/pretty_map.md)
+  : Make a nice PNG map from a map result
 - [`unet_prep_map()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/unet_prep_map.md)
   : Prepare map patches for U-Net prediction
 - [`mosaic()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/mosaic.md)
@@ -52,6 +54,8 @@ These functions report data and model status.
   : Purge selected maps from maps database
 - [`assess()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/assess.md)
   : Assess a model fit from validation data
+- [`unet_importance()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/unet_importance.md)
+  : Permutation importance for a U-Net fit
 - [`flights_report()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/flights_report.md)
   : Produce reports on orthoimages for all sites
 - [`sample_freq()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/sample_freq.md)

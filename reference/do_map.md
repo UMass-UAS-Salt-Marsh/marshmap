@@ -6,7 +6,16 @@ batch job on Unity.
 ## Usage
 
 ``` r
-do_map(site, fitid, fitfile, clip, result, mapid, rep = NULL)
+do_map(
+  site,
+  fitid,
+  fitfile,
+  clip,
+  result,
+  mapid,
+  pretty_map = FALSE,
+  rep = NULL
+)
 ```
 
 ## Arguments
@@ -38,6 +47,11 @@ do_map(site, fitid, fitfile, clip, result, mapid, rep = NULL)
 - mapid:
 
   Id in maps database
+
+- pretty_map:
+
+  If TRUE or a list of arguments, also make a PNG with
+  [`pretty_map()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/pretty_map.md)
 
 - rep:
 

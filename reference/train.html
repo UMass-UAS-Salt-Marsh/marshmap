@@ -42,6 +42,7 @@
 <span>  <span class="va">model</span>,</span>
 <span>  train <span class="op">=</span> <span class="st">"train"</span>,</span>
 <span>  result <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  importance <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  requirecuda <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  resources <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  local <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -127,6 +128,13 @@ for the model's <code>classes</code>, so that's an error; use <code>use_classes<
 <dd><p>Name for this training run's result subdirectory. If NULL (default), automatically
 increments to the next available <code>fitNN</code> name (e.g. <code>"fit01"</code>, <code>"fit02"</code>). Specify explicitly
 to overwrite an existing run.</p></dd>
+
+
+<dt id="arg-importance">importance<a class="anchor" aria-label="anchor" href="#arg-importance"></a></dt>
+<dd><p>If TRUE, compute permutation importance after training (see
+<code><a href="unet_importance.html">unet_importance()</a></code>): how much test CCR, Kappa, and per-class F1 drop when each group of
+channels is scrambled. Written to <code>permutation_importance.csv</code> in the fit directory and
+printed by <code><a href="assess.html">assess()</a></code>. Adds a few minutes of GPU time. Default FALSE.</p></dd>
 
 
 <dt id="arg-requirecuda">requirecuda<a class="anchor" aria-label="anchor" href="#arg-requirecuda"></a></dt>

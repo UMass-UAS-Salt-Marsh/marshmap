@@ -9,6 +9,7 @@ train(
   model,
   train = "train",
   result = NULL,
+  importance = FALSE,
   requirecuda = TRUE,
   resources = NULL,
   local = FALSE,
@@ -134,6 +135,16 @@ train(
   automatically increments to the next available `fitNN` name (e.g.
   `"fit01"`, `"fit02"`). Specify explicitly to overwrite an existing
   run.
+
+- importance:
+
+  If TRUE, compute permutation importance after training (see
+  [`unet_importance()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/unet_importance.md)):
+  how much test CCR, Kappa, and per-class F1 drop when each group of
+  channels is scrambled. Written to `permutation_importance.csv` in the
+  fit directory and printed by
+  [`assess()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/assess.md).
+  Adds a few minutes of GPU time. Default FALSE.
 
 - requirecuda:
 

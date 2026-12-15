@@ -38,7 +38,14 @@
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">do_train</span><span class="op">(</span><span class="va">model</span>, <span class="va">train</span>, result <span class="op">=</span> <span class="st">"fit"</span>, fitid <span class="op">=</span> <span class="cn">NULL</span>, requirecuda <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">do_train</span><span class="op">(</span></span>
+<span>  <span class="va">model</span>,</span>
+<span>  <span class="va">train</span>,</span>
+<span>  result <span class="op">=</span> <span class="st">"fit"</span>,</span>
+<span>  fitid <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  importance <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  requirecuda <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -118,6 +125,13 @@ for the model's <code>classes</code>, so that's an error; use <code>use_classes<
 <dd><p>Name of the fit subdirectory within <code>&lt;model&gt;/</code> where this training run's results
 are stored (default <code>"fit"</code>). Use different names (e.g. <code>"fit01"</code>, <code>"fit02"</code>) to store
 multiple training runs on the same source patches.</p></dd>
+
+
+<dt id="arg-importance">importance<a class="anchor" aria-label="anchor" href="#arg-importance"></a></dt>
+<dd><p>If TRUE, compute permutation importance after training (see
+<code><a href="unet_importance.html">unet_importance()</a></code>): how much test CCR, Kappa, and per-class F1 drop when each group of
+channels is scrambled. Written to <code>permutation_importance.csv</code> in the fit directory and
+printed by <code><a href="assess.html">assess()</a></code>. Adds a few minutes of GPU time. Default FALSE.</p></dd>
 
 
 <dt id="arg-requirecuda">requirecuda<a class="anchor" aria-label="anchor" href="#arg-requirecuda"></a></dt>

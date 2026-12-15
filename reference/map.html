@@ -52,6 +52,7 @@ determined automatically from the fits database.</p>
 <span>  which <span class="op">=</span> <span class="st">"all"</span>,</span>
 <span>  write_probs <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  use_distance_weights <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  pretty_map <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  requirecuda <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  resources <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  local <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -105,6 +106,11 @@ layers alongside the classification. Ignored for RF/AdaBoost models.</p></dd>
 patch contributions by distance to the nearest patch edge when averaging
 overlapping predictions, reducing visible tile seams. Set FALSE for
 uniform averaging. Ignored for RF/AdaBoost models.</p></dd>
+
+
+<dt id="arg-pretty-map">pretty_map<a class="anchor" aria-label="anchor" href="#arg-pretty-map"></a></dt>
+<dd><p>If TRUE, also make a PNG map for reports with <code><a href="pretty_map.html">pretty_map()</a></code>. May also be a
+list of arguments to <code>pretty_map</code>, e.g., <code>list(size = 4, legend = 'top left')</code>.</p></dd>
 
 
 <dt id="arg-requirecuda">requirecuda<a class="anchor" aria-label="anchor" href="#arg-requirecuda"></a></dt>

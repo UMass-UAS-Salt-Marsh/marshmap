@@ -38,7 +38,16 @@
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">do_map</span><span class="op">(</span><span class="va">site</span>, <span class="va">fitid</span>, <span class="va">fitfile</span>, <span class="va">clip</span>, <span class="va">result</span>, <span class="va">mapid</span>, rep <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">do_map</span><span class="op">(</span></span>
+<span>  <span class="va">site</span>,</span>
+<span>  <span class="va">fitid</span>,</span>
+<span>  <span class="va">fitfile</span>,</span>
+<span>  <span class="va">clip</span>,</span>
+<span>  <span class="va">result</span>,</span>
+<span>  <span class="va">mapid</span>,</span>
+<span>  pretty_map <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  rep <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -71,6 +80,10 @@ required.</p></dd>
 
 <dt id="arg-mapid">mapid<a class="anchor" aria-label="anchor" href="#arg-mapid"></a></dt>
 <dd><p>Id in maps database</p></dd>
+
+
+<dt id="arg-pretty-map">pretty_map<a class="anchor" aria-label="anchor" href="#arg-pretty-map"></a></dt>
+<dd><p>If TRUE or a list of arguments, also make a PNG with <code><a href="pretty_map.html">pretty_map()</a></code></p></dd>
 
 
 <dt id="arg-rep">rep<a class="anchor" aria-label="anchor" href="#arg-rep"></a></dt>

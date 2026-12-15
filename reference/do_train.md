@@ -5,7 +5,14 @@ Train a U-Net model. Result files are placed in `<site>/unet/<model>`.
 ## Usage
 
 ``` r
-do_train(model, train, result = "fit", fitid = NULL, requirecuda = TRUE)
+do_train(
+  model,
+  train,
+  result = "fit",
+  fitid = NULL,
+  importance = FALSE,
+  requirecuda = TRUE
+)
 ```
 
 ## Arguments
@@ -125,6 +132,16 @@ do_train(model, train, result = "fit", fitid = NULL, requirecuda = TRUE)
   run's results are stored (default `"fit"`). Use different names (e.g.
   `"fit01"`, `"fit02"`) to store multiple training runs on the same
   source patches.
+
+- importance:
+
+  If TRUE, compute permutation importance after training (see
+  [`unet_importance()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/unet_importance.md)):
+  how much test CCR, Kappa, and per-class F1 drop when each group of
+  channels is scrambled. Written to `permutation_importance.csv` in the
+  fit directory and printed by
+  [`assess()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/assess.md).
+  Adds a few minutes of GPU time. Default FALSE.
 
 - requirecuda:
 
