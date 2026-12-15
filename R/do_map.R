@@ -23,6 +23,7 @@
 #' @param clip Optional clip, vector of `xmin`, `xmax`, `ymin`, `ymax`
 #' @param result Result file name
 #' @param mapid Id in maps database
+#' @param pretty_map If TRUE or a list of arguments, also make a PNG with [pretty_map()]
 #' @param rep Throwaway argument to make `slurmcollie` happy
 #' @importFrom terra ext predict levels writeRaster values
 #' @importFrom rasterPrep addColorTable makeNiceTif addVat
@@ -30,7 +31,7 @@
 #' @export
 
 
-do_map <- function(site, fitid, fitfile, clip, result, mapid, rep = NULL) {
+do_map <- function(site, fitid, fitfile, clip, result, mapid, pretty_map = FALSE, rep = NULL) {
    
    
    if(!dir.exists(dirname(result)))                                           # make sure result directory exists
@@ -105,5 +106,7 @@ do_map <- function(site, fitid, fitfile, clip, result, mapid, rep = NULL) {
                         paste0('zz_', mapid, '_map.RDS')))
    
    
+   run_pretty_map(pretty_map, f, site)                                         # optional PNG map
+
    message('do_map is finished; results writen to ', f)
 }

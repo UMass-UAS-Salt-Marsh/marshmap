@@ -12,6 +12,7 @@ map(
   which = "all",
   write_probs = FALSE,
   use_distance_weights = TRUE,
+  pretty_map = FALSE,
   requirecuda = TRUE,
   resources = NULL,
   local = FALSE,
@@ -48,6 +49,9 @@ layers alongside the classification. Ignored for RF/AdaBoost models.}
 patch contributions by distance to the nearest patch edge when averaging
 overlapping predictions, reducing visible tile seams. Set FALSE for
 uniform averaging. Ignored for RF/AdaBoost models.}
+
+\item{pretty_map}{If TRUE, also make a PNG map for reports with \code{\link[=pretty_map]{pretty_map()}}. May also be a
+list of arguments to \code{pretty_map}, e.g., \code{list(size = 4, legend = 'top left')}.}
 
 \item{requirecuda}{If TRUE (default), abort immediately if CUDA is not available rather than
 silently falling back to CPU. Set to FALSE only for testing without a GPU.}

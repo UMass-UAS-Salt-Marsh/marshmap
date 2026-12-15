@@ -35,6 +35,8 @@
 #'   patch contributions by distance to the nearest patch edge when averaging
 #'   overlapping predictions, reducing visible tile seams. Set FALSE for
 #'   uniform averaging. Ignored for RF/AdaBoost models.
+#' @param pretty_map If TRUE, also make a PNG map for reports with [pretty_map()]. May also be a
+#'    list of arguments to `pretty_map`, e.g., `list(size = 4, legend = 'top left')`.
 #' @param requirecuda If TRUE (default), abort immediately if CUDA is not available rather than
 #'   silently falling back to CPU. Set to FALSE only for testing without a GPU.
 #' @param resources Slurm launch resources. See \link[slurmcollie]{launch}.
@@ -53,7 +55,7 @@
 
 map <- function(fit, site = NULL, clip = NULL, result = NULL,
                 which = 'all', write_probs = FALSE, use_distance_weights = TRUE,
-                requirecuda = TRUE,
+                pretty_map = FALSE, requirecuda = TRUE,
                 resources = NULL, local = FALSE, trap = FALSE, comment = NULL) {
 
    
@@ -218,6 +220,7 @@ map <- function(fit, site = NULL, clip = NULL, result = NULL,
                              write_probs = write_probs,
                              use_distance_weights = use_distance_weights,
                              fitid = fitid,
+                             pretty_map = pretty_map,
                              requirecuda = requirecuda,
                              mapid = the$mdb$mapid[i]),
              finish = 'map_finish', callerid = the$mdb$mapid[i],
@@ -226,7 +229,8 @@ map <- function(fit, site = NULL, clip = NULL, result = NULL,
    else {
       launch('do_map',
              moreargs = list(site = site, fitid = fitid, fitfile = fitfile,
-                             clip = clip, result = result, mapid = the$mdb$mapid[i]),
+                             clip = clip, result = result, mapid = the$mdb$mapid[i],
+                             pretty_map = pretty_map),
              finish = 'map_finish', callerid = the$mdb$mapid[i],
              local = local, trap = trap, resources = resources, comment = comment)
    }

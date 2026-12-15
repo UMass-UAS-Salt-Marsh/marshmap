@@ -4,7 +4,16 @@
 \alias{do_map}
 \title{Produce geoTIFF maps of predicted vegetation cover from fitted models}
 \usage{
-do_map(site, fitid, fitfile, clip, result, mapid, rep = NULL)
+do_map(
+  site,
+  fitid,
+  fitfile,
+  clip,
+  result,
+  mapid,
+  pretty_map = FALSE,
+  rep = NULL
+)
 }
 \arguments{
 \item{site}{Three letter site code. If fitting from a fit id that was built
@@ -22,6 +31,8 @@ required.}
 \item{result}{Result file name}
 
 \item{mapid}{Id in maps database}
+
+\item{pretty_map}{If TRUE or a list of arguments, also make a PNG with \code{\link[=pretty_map]{pretty_map()}}}
 
 \item{rep}{Throwaway argument to make \code{slurmcollie} happy}
 }

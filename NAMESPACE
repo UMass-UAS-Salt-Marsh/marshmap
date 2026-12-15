@@ -47,6 +47,7 @@ export(map_finish)
 export(mapinfo)
 export(mappurge)
 export(mosaic)
+export(pretty_map)
 export(refit)
 export(resolve_dir)
 export(sample)
@@ -62,6 +63,7 @@ export(the)
 export(train)
 export(train_finish)
 export(unet_export_to_numpy)
+export(unet_importance)
 export(unet_prep)
 export(unet_prep_finish)
 export(unet_prep_map)
@@ -106,10 +108,28 @@ importFrom(googledrive,
   drive_reveal
 )
 importFrom(grDevices,
+  adjustcolor,
+  as.raster,
+  col2rgb,
   dev.off,
-  png
+  png,
+  rgb
 )
-importFrom(graphics,hist)
+importFrom(graphics,
+  box,
+  hist,
+  par,
+  plot.new,
+  plot.window,
+  points,
+  polygon,
+  rasterImage,
+  rect,
+  segments,
+  strheight,
+  strwidth,
+  text
+)
 importFrom(jsonlite,
   read_json,
   write_json
@@ -154,6 +174,7 @@ importFrom(sf,
   "st_geometry<-",
   st_area,
   st_as_sf,
+  st_as_sfc,
   st_bbox,
   st_buffer,
   st_cast,
@@ -226,10 +247,13 @@ importFrom(stringr,
 importFrom(terra,
   "crs<-",
   NAflag,
-  `NAflag`,
   aggregate,
+  as.array,
+  as.matrix,
   as.polygons,
+  cats,
   clamp,
+  coltab,
   compareGeom,
   crop,
   crs,

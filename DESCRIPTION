@@ -42,7 +42,9 @@ Remotes:
     UMassCDS/slurmcollie,
     ethanplunkett/rasterPrep
 Suggests: 
-    ranger
+    ranger,
+    maptiles,
+    ragg
 Encoding: UTF-8
 Language: en-US
 LazyData: true

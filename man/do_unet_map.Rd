@@ -15,6 +15,7 @@ do_unet_map(
   use_distance_weights = TRUE,
   mapid = NULL,
   fitid = NULL,
+  pretty_map = FALSE,
   requirecuda = TRUE,
   rep = NULL
 )
@@ -41,6 +42,8 @@ Reduces visible tile seams. Set FALSE for uniform averaging.}
 \item{mapid}{Map database id}
 
 \item{fitid}{Fit database id (for reference / logging)}
+
+\item{pretty_map}{If TRUE or a list of arguments, also make a PNG with \code{\link[=pretty_map]{pretty_map()}}}
 
 \item{requirecuda}{If TRUE (default), abort immediately if CUDA is not available rather than
 silently falling back to CPU. Set to FALSE only for testing without a GPU.}
