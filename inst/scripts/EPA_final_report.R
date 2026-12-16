@@ -55,7 +55,11 @@ train('primary_ess', train = 'train_ess3', comment = 'drop NDVI/NDRE and DEM', r
 train('primary_ess', train = 'train_ess4', comment = 'drop NDVI/NDRE and high tide', resources = list(walltime = '2:00:00'))
 
 
-train('primary_ess', train = 'train_cosine', comment = 'all layers, cosine LR decay')
+train('primary_ess', train = 'train_cosine', comment = 'all layers, cosine LR decay', resources = list(walltime = '2:00:00'))
 
+map(1745, resources = list(walltime = '2:00:00', memory = 500))
+
+
+train('primary_ess', train = 'train_cosine_20', comment = 'all layers, cosine LR decay, 20 epochs', resources = list(walltime = '1:00:00'))
 
 

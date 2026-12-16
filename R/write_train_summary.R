@@ -209,6 +209,11 @@ write_train_summary <- function(model, train, fit_dir, config, cm, cv_ccr, fitid
       param_pairs$lr_schedule <- config$lr_schedule
       param_pairs$lr_min      <- if (is.null(config$lr_min)) 0 else config$lr_min
    }
+   if (identical(config$checkpoint, 'best_val')) {                              # only listed when used
+      param_pairs$checkpoint <- sprintf('best_val (validation %s)', if (is.null(config$best_metric)) 'loss' else config$best_metric)
+      if (!is.null(config$best_epochs))
+         param_pairs$best_epochs <- paste(config$best_epochs, collapse = ', ')
+   }
 
    lines <- c(lines, '')
    for (nm in names(param_pairs))

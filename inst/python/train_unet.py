@@ -366,7 +366,7 @@ def train_unet(site, data_dir, output_dir="models", original_classes=None,
     gradient_clip_max_norm=1.0, num_classes=4, in_channels=None,
     use_ordinal=False, test_interval=5, requirecuda=True, seed=42,
     class_weights=None, channel_names=None, label_map=None,
-    lr_schedule='none', lr_min=0.0):
+    lr_schedule='none', lr_min=0.0, checkpoint='final', best_metric='loss'):
     """
     Main training function
     
@@ -389,6 +389,12 @@ def train_unet(site, data_dir, output_dir="models", original_classes=None,
         lr_schedule: 'none' (constant learning rate) or 'cosine' (cosine decay from
             learning_rate to lr_min over n_epochs, so weights settle at the end of training)
         lr_min: Final learning rate for lr_schedule = 'cosine'
+        checkpoint: 'final' (save the last epoch) or 'best_val' (save the epoch with the best
+            validation score; needs a validation set). With 'best_val', the best epoch is saved as
+            unet_<SITE>_final.pth, so prediction and mapping use it, and the last epoch is saved as
+            unet_<SITE>_last.pth. The choice is recorded in checkpoint.json.
+        best_metric: validation score for checkpoint = 'best_val': 'loss' (lowest validation
+            loss; smoother) or 'ccr' (highest validation CCR)
         batch_size: Batch size for training
         gradient_clip_max_norm: Gradient clipping threshold
         num_classes: Number of classes to fit
@@ -686,6 +692,16 @@ def train_unet(site, data_dir, output_dir="models", original_classes=None,
     has_val  = len(validate_loader) > 0
     has_test = len(test_loader) > 0
 
+    if checkpoint not in ('final', 'best_val'):
+        raise ValueError(f"checkpoint must be 'final' or 'best_val'; got '{checkpoint}'")
+    if best_metric not in ('loss', 'ccr'):
+        raise ValueError(f"best_metric must be 'loss' or 'ccr'; got '{best_metric}'")
+    if checkpoint == 'best_val' and not has_val:
+        raise ValueError("checkpoint = 'best_val' needs a validation set. Set val in the model .yml "
+                         "and rerun unet_prep.")
+    best_state = None                                           # weights of the best validation epoch
+    best_epoch = best_score = None
+
     os.makedirs(output_dir, exist_ok=True)
     progress_path = os.path.join(output_dir, 'progress.txt')
     progress_file = open(progress_path, 'w')
@@ -703,6 +719,12 @@ def train_unet(site, data_dir, output_dir="models", original_classes=None,
             validate_loss, validate_acc, class_acc = validate(model, validate_loader, criterion, device, training_config)
             history['val_loss'].append(validate_loss)
             history['val_ccr'].append(validate_acc)
+            if checkpoint == 'best_val':
+                score = -validate_loss if best_metric == 'loss' else validate_acc
+                if best_score is None or score > best_score:       # ties keep the earlier epoch
+                    best_score, best_epoch = score, epoch + 1
+                    sd = model.module.state_dict() if isinstance(model, nn.DataParallel) else model.state_dict()
+                    best_state = {k: v.detach().cpu().clone() for k, v in sd.items()}
             for c in range(num_classes):
                 history['class_ccr'][c].append(class_acc[c])
 
@@ -765,12 +787,21 @@ def train_unet(site, data_dir, output_dir="models", original_classes=None,
     model_path  = os.path.join(output_dir, f"unet_{site.upper()}_final.pth")
     config_path = os.path.join(fit_dir,    f"unet_{site.upper()}_config.json")
 
-    if isinstance(model, nn.DataParallel):
-        torch.save(model.module.state_dict(), model_path)
-    else:
-        torch.save(model.state_dict(), model_path)
-
     import json
+    last_state = model.module.state_dict() if isinstance(model, nn.DataParallel) else model.state_dict()
+    if checkpoint == 'best_val':
+        torch.save(last_state, os.path.join(output_dir, f"unet_{site.upper()}_last.pth"))
+        torch.save(best_state, model_path)                      # best validation epoch is the model we use
+        best_value = -best_score if best_metric == 'loss' else best_score
+        print(f"Checkpoint: epoch {best_epoch} of {n_epochs} (best validation {best_metric} = {best_value:.4f}); "
+              f"last epoch saved as unet_{site.upper()}_last.pth")
+        with open(os.path.join(output_dir, 'checkpoint.json'), 'w') as f:
+            json.dump({'checkpoint': checkpoint, 'best_metric': best_metric, 'best_epoch': best_epoch,
+                       'best_value': float(best_value), 'n_epochs': int(n_epochs)}, f, indent=2)
+        del best_state
+    else:
+        torch.save(last_state, model_path)
+
     config = {
         'encoder_name': encoder_name,
         'encoder_weights': encoder_weights,

@@ -55,6 +55,13 @@
 #'      learning rate from `learning_rate` to `lr_min` over `n_epochs`, so the weights settle at
 #'      the end of training instead of bouncing from epoch to epoch.
 #'    - lr_min. Final learning rate for `lr_schedule: cosine` (default 0).
+#'    - checkpoint. `final` (default) uses the model from the last epoch. `best_val` uses the epoch
+#'      with the best validation score, so training can run long without the final model
+#'      overfitting. Requires a validation set (`val` in the model `.yml`, then `unet_prep`).
+#'      The last epoch is kept as `unet_<SITE>_last.pth`, and the chosen epochs are listed in
+#'      the summary.
+#'    - best_metric. Validation score for `checkpoint: best_val`: `loss` (default; lowest
+#'      validation loss, which is smoother) or `ccr` (highest validation CCR).
 #'    - use_ordinal If TRUE, use ordinal regression U-Net      
 #'    - use_orthos Optional subset of the model's `orthos` to train on. Each entry is an ortho
 #'      name (all of its bands) or `<ortho>:<band>` for a single band, e.g.,
@@ -149,6 +156,8 @@ do_train <- function(model, train, result = 'fit', fitid = NULL, importance = FA
          gradient_clip_max_norm = config$gradient_clip_max_norm,
          lr_schedule           = if(is.null(config$lr_schedule)) 'none' else config$lr_schedule,
          lr_min                = if(is.null(config$lr_min)) 0 else as.numeric(config$lr_min),
+         checkpoint            = if(is.null(config$checkpoint)) 'final' else config$checkpoint,
+         best_metric           = if(is.null(config$best_metric)) 'loss' else config$best_metric,
          test_interval         = as.integer(if (!is.null(config$test_interval)) config$test_interval else 1L),
          requirecuda           = requirecuda,
          channel_names         = if(is.null(channel_names)) NULL else as.list(channel_names),
@@ -158,6 +167,10 @@ do_train <- function(model, train, result = 'fit', fitid = NULL, importance = FA
       # Read metrics CSV for later plotting
       metrics_path     <- file.path(output_dir, 'training_metrics.csv')
       all_metrics[[i]] <- read.csv(metrics_path, na.strings = c('', 'NA'))
+
+      cp_path <- file.path(output_dir, 'checkpoint.json')                          # epoch chosen by best-validation checkpoint
+      if(identical(config$checkpoint, 'best_val') && file.exists(cp_path))
+         config$best_epochs[i] <- jsonlite::read_json(cp_path)$best_epoch
 
       # Predict on test set
       message('Predicting on test set for CV ', i, '...')
