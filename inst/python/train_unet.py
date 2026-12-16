@@ -365,7 +365,8 @@ def train_unet(site, data_dir, output_dir="models", original_classes=None,
     weight_decay=1e-4, class_weighting = 'freq', n_epochs=50, batch_size=8,
     gradient_clip_max_norm=1.0, num_classes=4, in_channels=None,
     use_ordinal=False, test_interval=5, requirecuda=True, seed=42,
-    class_weights=None, channel_names=None, label_map=None):
+    class_weights=None, channel_names=None, label_map=None,
+    lr_schedule='none', lr_min=0.0):
     """
     Main training function
     
@@ -385,6 +386,9 @@ def train_unet(site, data_dir, output_dir="models", original_classes=None,
             pixel-degradation experiment fixes them to the full-transect frequency so
             the loss is not radius-dependent). Default None = compute from this run.
         n_epochs: Number of training epochs
+        lr_schedule: 'none' (constant learning rate) or 'cosine' (cosine decay from
+            learning_rate to lr_min over n_epochs, so weights settle at the end of training)
+        lr_min: Final learning rate for lr_schedule = 'cosine'
         batch_size: Batch size for training
         gradient_clip_max_norm: Gradient clipping threshold
         num_classes: Number of classes to fit
@@ -646,6 +650,15 @@ def train_unet(site, data_dir, output_dir="models", original_classes=None,
     
     # Optimizer
     optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate, weight_decay=weight_decay)
+
+    # Learning rate schedule
+    if lr_schedule in (None, 'none'):
+        scheduler = None
+    elif lr_schedule == 'cosine':
+        scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=int(n_epochs), eta_min=float(lr_min))
+        print(f"Learning rate: cosine decay from {learning_rate} to {lr_min} over {n_epochs} epochs")
+    else:
+        raise ValueError(f"lr_schedule must be 'none' or 'cosine'; got '{lr_schedule}'")
     
     # Training configuration
     training_config = {
@@ -679,8 +692,11 @@ def train_unet(site, data_dir, output_dir="models", original_classes=None,
 
     for epoch in range(n_epochs):
         # Train
+        epoch_lr = optimizer.param_groups[0]['lr']                  # learning rate used for this epoch
         train_loss = train_one_epoch(model, train_loader, criterion, optimizer, device, training_config)
         history['train_loss'].append(train_loss)
+        if scheduler is not None:
+            scheduler.step()
 
         # Validate
         if has_val:
@@ -704,6 +720,8 @@ def train_unet(site, data_dir, output_dir="models", original_classes=None,
             line = f"Epoch {epoch+1}/{n_epochs} | train loss: {train_loss:.4f} | val CCR: {validate_acc:.2%}"
             if run_test:
                 line += f" | test CCR: {test_acc:.2%}"
+            if scheduler is not None:
+                line += f" | lr: {epoch_lr:.2e}"
             print(f"\nEpoch {epoch+1}/{n_epochs}")
             print(f"  Train Loss: {train_loss:.4f}")
             print(f"  Validate Loss:   {validate_loss:.4f}")
@@ -719,6 +737,8 @@ def train_unet(site, data_dir, output_dir="models", original_classes=None,
             line = f"Epoch {epoch+1}/{n_epochs} | train loss: {train_loss:.4f}"
             if run_test:
                 line += f" | test CCR: {test_acc:.2%}"
+            if scheduler is not None:
+                line += f" | lr: {epoch_lr:.2e}"
             print(line, flush=True)
         progress_file.write(line + '\n')
         progress_file.flush()

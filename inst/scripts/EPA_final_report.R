@@ -46,3 +46,16 @@ train('primary_ess', train = 'train_ess_2', local = TRUE, comment = 'just NIR fo
 # back to Unity
 unet_importance(1745)
 assess(1745)
+
+
+train('primary_ess', train = 'train_ess', comment = 'just 4 high-importance layers: low spring/summer/fall, high spring')
+
+train('primary_ess', train = 'train_ess2', comment = 'drop NDVI/NDRE', resources = list(walltime = '2:00:00'))
+train('primary_ess', train = 'train_ess3', comment = 'drop NDVI/NDRE and DEM', resources = list(walltime = '2:00:00'))
+train('primary_ess', train = 'train_ess4', comment = 'drop NDVI/NDRE and high tide', resources = list(walltime = '2:00:00'))
+
+
+train('primary_ess', train = 'train_cosine', comment = 'all layers, cosine LR decay')
+
+
+

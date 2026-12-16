@@ -51,6 +51,10 @@
 #'      overfitting is a problem, try 4.
 #'    - gradient_clip_max_norm. Prevents exploding gradients by capping gradient magnitude. 
 #'      Range: 0.5 (aggressive clipping) to 5.0 (gentle); start with 1.0.
+#'    - lr_schedule. `none` (default) for a constant learning rate, or `cosine` to decay the
+#'      learning rate from `learning_rate` to `lr_min` over `n_epochs`, so the weights settle at
+#'      the end of training instead of bouncing from epoch to epoch.
+#'    - lr_min. Final learning rate for `lr_schedule: cosine` (default 0).
 #'    - use_ordinal If TRUE, use ordinal regression U-Net      
 #'    - use_orthos Optional subset of the model's `orthos` to train on. Each entry is an ortho
 #'      name (all of its bands) or `<ortho>:<band>` for a single band, e.g.,
@@ -66,8 +70,10 @@
 #'      since `use_classes` was added. Don't set `classes` in the train file--labels are prepped
 #'      for the model's `classes`, so that's an error; use `use_classes` instead.
 #' @param result Name for this training run's result subdirectory. If NULL (default), automatically
-#'    increments to the next available `fitNN` name (e.g. `"fit01"`, `"fit02"`). Specify explicitly
-#'    to overwrite an existing run.
+#'    increments to the next available `fitNN` name (e.g. `"fit01"`, `"fit02"`), skipping names
+#'    used by existing directories or by other fits of this model in the fits database (including
+#'    runs still waiting in the queue), and creates the directory at launch to reserve it. Specify
+#'    explicitly to overwrite an existing run.
 #' @param importance If TRUE, compute permutation importance after training (see
 #'    [unet_importance()]): how much test CCR, Kappa, and per-class F1 drop when each group of
 #'    channels is scrambled. Written to `permutation_importance.csv` in the fit directory and
@@ -109,11 +115,15 @@ train <- function(model, train = 'train', result = NULL, importance = FALSE, req
    config <- read_yaml(file.path(the$parsdir, 'unet', paste0(model, '.yml')))  # read model config to get site
    config$site <- tolower(config$site)                   # we want to use lowercase for site names
 
-   if (is.null(result)) {
-      model_dir <- file.path(resolve_dir(the$unetdir, config$site), model)
+   if (is.null(result)) {                                # Auto-assign the next fitNN, skipping names already used by
+      model_dir <- file.path(resolve_dir(the$unetdir, config$site), model)          #    existing directories or by fits in the database
       existing  <- if (dir.exists(model_dir)) list.dirs(model_dir, full.names = FALSE, recursive = FALSE) else character(0)
+      load_database('fdb')                                                          #    (runs still in the queue have no directory yet)
+      claimed   <- the$fdb$datafile[!is.na(the$fdb$datafile) & the$fdb$name %in% model]
+      existing  <- c(existing, basename(claimed[dirname(claimed) == model]))
       fit_nums  <- as.integer(sub('^fit0*(\\d+)$', '\\1', grep('^fit\\d+$', existing, value = TRUE)))
       result    <- sprintf('fit%02d', if (length(fit_nums) == 0) 1L else max(fit_nums) + 1L)
+      dir.create(file.path(model_dir, result), recursive = TRUE, showWarnings = FALSE)   #    and reserve it now
       message('Auto-assigned result directory: ', result)
    }
 

@@ -67,6 +67,10 @@ noisier gradients (good regularization), less memory, better for small datasets.
 overfitting is a problem, try 4.
 \item gradient_clip_max_norm. Prevents exploding gradients by capping gradient magnitude.
 Range: 0.5 (aggressive clipping) to 5.0 (gentle); start with 1.0.
+\item lr_schedule. \code{none} (default) for a constant learning rate, or \code{cosine} to decay the
+learning rate from \code{learning_rate} to \code{lr_min} over \code{n_epochs}, so the weights settle at
+the end of training instead of bouncing from epoch to epoch.
+\item lr_min. Final learning rate for \code{lr_schedule: cosine} (default 0).
 \item use_ordinal If TRUE, use ordinal regression U-Net
 \item use_orthos Optional subset of the model's \code{orthos} to train on. Each entry is an ortho
 name (all of its bands) or \verb{<ortho>:<band>} for a single band, e.g.,

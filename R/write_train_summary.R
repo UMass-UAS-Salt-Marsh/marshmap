@@ -205,6 +205,10 @@ write_train_summary <- function(model, train, fit_dir, config, cm, cv_ccr, fitid
       gradient_clip_max_norm = config$gradient_clip_max_norm,
       use_ordinal            = config$use_ordinal
    )
+   if (!is.null(config$lr_schedule) && config$lr_schedule != 'none') {         # only listed when used, so older summaries compare cleanly
+      param_pairs$lr_schedule <- config$lr_schedule
+      param_pairs$lr_min      <- if (is.null(config$lr_min)) 0 else config$lr_min
+   }
 
    lines <- c(lines, '')
    for (nm in names(param_pairs))

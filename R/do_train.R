@@ -51,6 +51,10 @@
 #'      overfitting is a problem, try 4.
 #'    - gradient_clip_max_norm. Prevents exploding gradients by capping gradient magnitude. 
 #'      Range: 0.5 (aggressive clipping) to 5.0 (gentle); start with 1.0.
+#'    - lr_schedule. `none` (default) for a constant learning rate, or `cosine` to decay the
+#'      learning rate from `learning_rate` to `lr_min` over `n_epochs`, so the weights settle at
+#'      the end of training instead of bouncing from epoch to epoch.
+#'    - lr_min. Final learning rate for `lr_schedule: cosine` (default 0).
 #'    - use_ordinal If TRUE, use ordinal regression U-Net      
 #'    - use_orthos Optional subset of the model's `orthos` to train on. Each entry is an ortho
 #'      name (all of its bands) or `<ortho>:<band>` for a single band, e.g.,
@@ -143,6 +147,8 @@ do_train <- function(model, train, result = 'fit', fitid = NULL, importance = FA
          n_epochs              = as.integer(config$n_epochs),
          batch_size            = as.integer(config$batch_size),
          gradient_clip_max_norm = config$gradient_clip_max_norm,
+         lr_schedule           = if(is.null(config$lr_schedule)) 'none' else config$lr_schedule,
+         lr_min                = if(is.null(config$lr_min)) 0 else as.numeric(config$lr_min),
          test_interval         = as.integer(if (!is.null(config$test_interval)) config$test_interval else 1L),
          requirecuda           = requirecuda,
          channel_names         = if(is.null(channel_names)) NULL else as.list(channel_names),
