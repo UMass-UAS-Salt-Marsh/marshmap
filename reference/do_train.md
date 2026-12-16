@@ -113,6 +113,17 @@ do_train(
 
   - lr_min. Final learning rate for `lr_schedule: cosine` (default 0).
 
+  - checkpoint. `final` (default) uses the model from the last epoch.
+    `best_val` uses the epoch with the best validation score, so
+    training can run long without the final model overfitting. Requires
+    a validation set (`val` in the model `.yml`, then `unet_prep`). The
+    last epoch is kept as `unet_<SITE>_last.pth`, and the chosen epochs
+    are listed in the summary.
+
+  - best_metric. Validation score for `checkpoint: best_val`: `loss`
+    (default; lowest validation loss, which is smoother) or `ccr`
+    (highest validation CCR).
+
   - use_ordinal If TRUE, use ordinal regression U-Net
 
   - use_orthos Optional subset of the model's `orthos` to train on. Each

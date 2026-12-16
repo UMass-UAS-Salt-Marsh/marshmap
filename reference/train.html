@@ -111,6 +111,13 @@ Range: 0.5 (aggressive clipping) to 5.0 (gentle); start with 1.0.</p></li>
 learning rate from <code>learning_rate</code> to <code>lr_min</code> over <code>n_epochs</code>, so the weights settle at
 the end of training instead of bouncing from epoch to epoch.</p></li>
 <li><p>lr_min. Final learning rate for <code>lr_schedule: cosine</code> (default 0).</p></li>
+<li><p>checkpoint. <code>final</code> (default) uses the model from the last epoch. <code>best_val</code> uses the epoch
+with the best validation score, so training can run long without the final model
+overfitting. Requires a validation set (<code>val</code> in the model <code>.yml</code>, then <code>unet_prep</code>).
+The last epoch is kept as <code>unet_&lt;SITE&gt;_last.pth</code>, and the chosen epochs are listed in
+the summary.</p></li>
+<li><p>best_metric. Validation score for <code>checkpoint: best_val</code>: <code>loss</code> (default; lowest
+validation loss, which is smoother) or <code>ccr</code> (highest validation CCR).</p></li>
 <li><p>use_ordinal If TRUE, use ordinal regression U-Net</p></li>
 <li><p>use_orthos Optional subset of the model's <code>orthos</code> to train on. Each entry is an ortho
 name (all of its bands) or <code>&lt;ortho&gt;:&lt;band&gt;</code> for a single band, e.g.,
