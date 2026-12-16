@@ -106,6 +106,13 @@ do_train(
     gradient magnitude. Range: 0.5 (aggressive clipping) to 5.0
     (gentle); start with 1.0.
 
+  - lr_schedule. `none` (default) for a constant learning rate, or
+    `cosine` to decay the learning rate from `learning_rate` to `lr_min`
+    over `n_epochs`, so the weights settle at the end of training
+    instead of bouncing from epoch to epoch.
+
+  - lr_min. Final learning rate for `lr_schedule: cosine` (default 0).
+
   - use_ordinal If TRUE, use ordinal regression U-Net
 
   - use_orthos Optional subset of the model's `orthos` to train on. Each

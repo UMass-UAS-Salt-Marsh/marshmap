@@ -109,6 +109,13 @@ train(
     gradient magnitude. Range: 0.5 (aggressive clipping) to 5.0
     (gentle); start with 1.0.
 
+  - lr_schedule. `none` (default) for a constant learning rate, or
+    `cosine` to decay the learning rate from `learning_rate` to `lr_min`
+    over `n_epochs`, so the weights settle at the end of training
+    instead of bouncing from epoch to epoch.
+
+  - lr_min. Final learning rate for `lr_schedule: cosine` (default 0).
+
   - use_ordinal If TRUE, use ordinal regression U-Net
 
   - use_orthos Optional subset of the model's `orthos` to train on. Each
@@ -133,8 +140,10 @@ train(
 
   Name for this training run's result subdirectory. If NULL (default),
   automatically increments to the next available `fitNN` name (e.g.
-  `"fit01"`, `"fit02"`). Specify explicitly to overwrite an existing
-  run.
+  `"fit01"`, `"fit02"`), skipping names used by existing directories or
+  by other fits of this model in the fits database (including runs still
+  waiting in the queue), and creates the directory at launch to reserve
+  it. Specify explicitly to overwrite an existing run.
 
 - importance:
 
