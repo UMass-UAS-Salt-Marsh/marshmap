@@ -1,8 +1,8 @@
 #' Prepare map patches for U-Net prediction
 #'
-#' Tiles the full ortho extent (or a clipped region) into overlapping patches
-#' for wall-to-wall prediction. Patches are saved as numpy arrays alongside
-#' a CSV of spatial origins for later reassembly.
+#' Builds the normalized input stack for the full ortho extent (or a clipped
+#' region) for wall-to-wall prediction, and lays out the grid of overlapping
+#' patches. See [do_unet_prep_map()] for details.
 #'
 #' @param fitid Fit id in the fits database. The model name is resolved from
 #'   the database. Provide either `fitid` or `model`, not both.
@@ -42,7 +42,7 @@ unet_prep_map <- function(fitid = NULL, model = NULL, clip = NULL,
    
    resources <- get_resources(resources, list(
       ncpus = 1,
-      memory = 180,
+      memory = 64,
       walltime = '04:00:00'
    ))
    

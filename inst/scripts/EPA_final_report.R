@@ -62,5 +62,40 @@ map(1745, resources = list(walltime = '2:00:00', memory = 500))
 
 train('primary_ess', train = 'train_cosine_20', comment = 'all layers, cosine LR decay, 20 epochs', resources = list(walltime = '1:00:00'))
 
-map(1751, resources = list(walltime = '3:00:00', memory = 600))
+map(1751)         # new version of map runs in strips!
+pretty_map(9105, legend = 'top right', scalebar = 'bottom right')
+
+
+gather('peg', pattern = 'peg_high_mica_ortho', update = FALSE, replace_caches = TRUE, field = FALSE)     # get candidate high-tide Mica orthos
+gather('wel', pattern = 'wel_high_mica_ortho', update = FALSE, replace_caches = TRUE, field = FALSE)     # get candidate high-tide Mica orthos
+gather('rr', pattern = 'rr_high_mica_ortho', update = FALSE, replace_caches = TRUE, field = FALSE)       # get candidate high-tide Mica orthos
+
+gather('wes', pattern = 'wes_high_mica_ortho', update = FALSE, replace_caches = TRUE, field = FALSE)     # get candidate high-tide Mica orthos
+
+
+
+gather('wes', drone = FALSE, drop_errors = TRUE, make_water = TRUE, delete_bad_classes = TRUE)     # get water plots 
+unet_prep('primary_wes', save_gis = TRUE)
+
+gather('peg', drone = FALSE, drop_errors = TRUE, make_water = TRUE, delete_bad_classes = TRUE)     # get water plots 
+unet_prep('primary_peg', save_gis = TRUE)
+gather('rr', drone = FALSE, drop_errors = TRUE, make_water = TRUE, delete_bad_classes = TRUE)     # get water plots 
+gather('wel', drone = FALSE, drop_errors = TRUE, make_water = TRUE, delete_bad_classes = TRUE)     # get water plots 
+
+train('primary_peg', train = 'train_cosine_20', comment = 'all layers, cosine LR decay, 20 epochs', resources = list(walltime = '1:00:00'))
+train('primary_wes', train = 'train_cosine_20', comment = 'all layers, cosine LR decay, 20 epochs', resources = list(walltime = '1:00:00'))
+
+
+
+unet_prep('primary_rr', save_gis = TRUE)
+unet_prep('primary_wel', save_gis = TRUE)
+
+### here ###
+
+
+train('primary_rr', train = 'train_cosine_20', comment = 'all layers, cosine LR decay, 20 epochs', resources = list(walltime = '1:00:00'))
+train('primary_wel', train = 'train_cosine_20', comment = 'all layers, cosine LR decay, 20 epochs', resources = list(walltime = '1:00:00'))
+
+
+map(..., pretty_map = TRUE)
 

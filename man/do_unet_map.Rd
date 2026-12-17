@@ -51,7 +51,8 @@ silently falling back to CPU. Set to FALSE only for testing without a GPU.}
 \item{rep}{Throwaway argument for slurmcollie}
 }
 \description{
-Orchestrates the full mapping pipeline: prep patches, predict with GPU,
-assemble into GeoTIFF. Called as a batch job by \code{map()} when the fit
+Orchestrates the full mapping pipeline: prep the input stack, predict with
+GPU (cutting and averaging overlapping patches on the fly), and assemble
+into GeoTIFF. Called as a batch job by \code{map()} when the fit
 method is \code{'unet'}.
 }

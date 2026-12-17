@@ -1,7 +1,8 @@
 #' Map with a trained U-Net model (worker)
 #'
-#' Orchestrates the full mapping pipeline: prep patches, predict with GPU,
-#' assemble into GeoTIFF. Called as a batch job by `map()` when the fit
+#' Orchestrates the full mapping pipeline: prep the input stack, predict with
+#' GPU (cutting and averaging overlapping patches on the fly), and assemble
+#' into GeoTIFF. Called as a batch job by `map()` when the fit
 #' method is `'unet'`.
 #'
 #' @param model The model name (base name of the prep `.yml`)
@@ -116,7 +117,9 @@ do_unet_map <- function(model, site, fit_result = 'fit01', result,
       model_weights = weights,                                                # single path or vector of paths
       config_path = config_json,
       batch_size = 64L,
-      requirecuda = requirecuda
+      requirecuda = requirecuda,
+      use_distance_weights = use_distance_weights,
+      write_probs = write_probs
    )
 
    reticulate::py_run_string("import gc; gc.collect()")                       # clean up memory
@@ -138,8 +141,7 @@ do_unet_map <- function(model, site, fit_result = 'fit01', result,
       patches_dir = patches_dir,
       output_file = output_file,
       config = config,
-      write_probs = write_probs,
-      use_distance_weights = use_distance_weights
+      write_probs = write_probs
    )
 
 

@@ -165,8 +165,8 @@ map <- function(fit, site = NULL, clip = NULL, result = NULL,
          ngpus = 1,
          constraint = 'v100|l4|2080ti',                     # 2080ti is slower, but lots more available, so less time queueing
          partition.gpu = 'gpu-preempt,gpu',                 # GPUs for training. I'll start with 1, then move to 2; probably not worth using more
-         memory = 400,
-         walltime = '04:00:00'                           # if setting >4 hrs, exclude gpu-preempt!
+         memory = 64,                                       # prep, predict, and assemble work in strips; ESS (120M cells, 27 channels) needs far less
+         walltime = '04:00:00'                              # if setting >4 hrs, exclude gpu-preempt!
       ))
    }
    else {

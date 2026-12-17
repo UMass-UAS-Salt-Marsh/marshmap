@@ -1,7 +1,9 @@
 """
 Predict U-Net on map patches for wall-to-wall mapping.
 
-Loads patches from numpy, predicts in batches, and saves class probabilities.
+Memory-maps the normalized input stack from do_unet_prep_map, cuts overlapping
+patches on the fly, predicts in batches, averages overlapping predictions, and
+writes the predicted class (and optionally probabilities) as raw rasters.
 Supports both categorical and ordinal regression (CORN) models.
 Called from R via reticulate.
 """
@@ -67,22 +69,53 @@ def model_channels(model_names, data_names, n_channels, in_channels, source):
     return idx
 
 
-def predict_unet_map(patches_dir, model_weights, config_path, batch_size=64, requirecuda=True):
-    """
-    Predict on map patches and save probabilities.
+def edge_weights(patch_size, use_distance_weights):
+    """Per-pixel weight for averaging overlapping patches (H, W), float32
 
-    Handles both categorical (softmax) and ordinal (CORN) models.
-    For ensembles, per-class probabilities are averaged across models
-    regardless of model type, then argmax is taken.
+    With distance weighting, weight = distance to the nearest patch edge, normalized: center pixels
+    get 1, edge pixels approach (but never reach) 0, so every pixel gets some weight.
+    """
+    if not use_distance_weights:
+        return np.ones((patch_size, patch_size), dtype=np.float32)
+    if patch_size % 2 != 0:
+        raise ValueError(f'patch_size must be even for distance weighting (got {patch_size})')
+    half = patch_size // 2
+    ramp = np.concatenate([np.arange(1, half + 1), np.arange(half, 0, -1)]) / half
+    return np.minimum.outer(ramp, ramp).astype(np.float32)
+
+
+def predict_unet_map(patches_dir, model_weights, config_path, batch_size=64, requirecuda=True,
+                     use_distance_weights=True, write_probs=False, strip_cells=50_000_000):
+    """
+    Predict a wall-to-wall map from the prepped input stack.
+
+    Reads the normalized stack written by do_unet_prep_map (memory-mapped), cuts
+    overlapping patches on the fly, predicts each batch with every model, and
+    accumulates edge-weighted class probabilities into whole-raster accumulators.
+    Overlapping predictions are averaged, and the argmax is written out. Memory
+    use is about (num_classes + 1) * 4 bytes per cell, independent of the patch
+    overlap.
+
+    Handles both categorical (softmax) and ordinal (CORN) models. For ensembles,
+    per-class probabilities are averaged across models regardless of model type,
+    then argmax is taken.
+
+    Outputs, in patches_dir (all raw, C order, little-endian):
+        <SITE>_map_preds.bin   uint8 (rows, cols): 0-based class index, 255 = nodata
+        <SITE>_map_probs.bin   float32 (rows, cols, classes), NaN = nodata (only if write_probs)
 
     Args:
-        patches_dir: Directory with map patches numpy and metadata
+        patches_dir: Directory with map stack, valid mask, patch origins, and metadata
         model_weights: Path to .pth weights file (or list of paths for ensemble)
         config_path: Path to model config JSON (from training)
         batch_size: Number of patches per GPU batch
+        requirecuda: If True, fail if CUDA isn't available
+        use_distance_weights: If True, weight pixels by distance to patch edge when averaging
+        write_probs: If True, also write averaged class probabilities
+        strip_cells: Cells per strip when writing outputs
 
     Returns:
-        Path to saved probabilities numpy file
+        Number of valid (mapped) cells
     """
 
     # Load model config
@@ -110,102 +143,123 @@ def predict_unet_map(patches_dir, model_weights, config_path, batch_size=64, req
     with open(meta_path, 'r') as f:
         map_meta = json.load(f)
 
+    if map_meta.get('format') != 2:
+        raise ValueError(f'Map patches in {patches_dir} are in an old format. Rerun unet_prep_map.')
+
     site = map_meta['site'].upper()
+    rows, cols = map_meta['n_rows_rast'], map_meta['n_cols_rast']
+    n_channels = map_meta['n_channels']
+    patch_size = map_meta['patch_size']
 
-    # Load patches
-    patches_path = os.path.join(patches_dir, f'{site}_map_patches.npy')
-    print(f'Loading patches from {patches_path}...')
-    patches = np.load(patches_path, mmap_mode='r')              # (n_patches, H, W, C)
+    # Open stack and valid mask (memory-mapped; read on demand)
+    stack_path = os.path.join(patches_dir, map_meta['stack_file'])
+    print(f'Opening stack {stack_path} ({cols} x {rows}, {n_channels} channels)...')
+    stack = np.memmap(stack_path, dtype='<f4', mode='r', shape=(rows, cols, n_channels))
+    valid = np.memmap(os.path.join(patches_dir, map_meta['valid_file']), dtype='u1', mode='r',
+                      shape=(rows, cols))
     idx = model_channels(config.get('channel_names'), map_meta.get('channel_names'),
-                         patches.shape[-1], config['in_channels'], patches_path)
-    if idx is None:
-        patches = np.load(patches_path)
-    else:
-        patches = np.ascontiguousarray(patches[..., idx])       # read only the model's channels
+                         n_channels, config['in_channels'], stack_path)
+    if idx is not None:
         print(f'  Using {len(idx)} of {len(map_meta["channel_names"])} channels (use_orthos)')
-    n_patches = patches.shape[0]
-    print(f'  {n_patches} patches, shape {patches.shape}')
+    in_channels = config['in_channels']
 
-    # Handle single model or ensemble
+    # Patch origins (0-based top-left), dropping patches with no valid cells
+    origins = np.loadtxt(os.path.join(patches_dir, 'patch_origins.csv'), delimiter=',',
+                         skiprows=1, dtype=np.int64, ndmin=2)           # columns: col, row
+    keep = [valid[r0:r0 + patch_size, c0:c0 + patch_size].any() for c0, r0 in origins]
+    n_all = len(origins)
+    origins = origins[np.array(keep, dtype=bool)]
+    n_patches = len(origins)
+    print(f'  {n_patches} of {n_all} patches have valid cells')
+
+    # Load models
     if isinstance(model_weights, str):
         model_weights = [model_weights]
     n_models = len(model_weights)
     print(f'Predicting with {n_models} model(s)')
-
-    patch_size = patches.shape[1]
-
-    # Accumulate per-class probabilities across models
-    all_probs = np.zeros((n_patches, num_classes, patch_size, patch_size),
-                         dtype=np.float32)
-
-
-    os.makedirs(patches_dir, exist_ok=True)
-    progress_path = os.path.join(patches_dir, 'progress.txt')
-    progress_file = open(progress_path, 'w')
-    
-    for m_idx, weights_path in enumerate(model_weights):
-        msg = f'Model {m_idx + 1} / {n_models}: {os.path.basename(weights_path)}'
-        print(f'\n--- {msg} ---')
-        progress_file.write(msg + '\n')
-        progress_file.flush()
-
-        # Build model — ordinal uses K-1 output channels
-        model_classes = num_classes - 1 if use_ordinal else num_classes
+    model_classes = num_classes - 1 if use_ordinal else num_classes        # ordinal uses K-1 output channels
+    models = []
+    for weights_path in model_weights:
         model = smp.Unet(
             encoder_name=config['encoder_name'],
             encoder_weights=None,                               # weights loaded from file
-            in_channels=config['in_channels'],
+            in_channels=in_channels,
             classes=model_classes
         )
-
-        # Load weights
         state_dict = torch.load(weights_path, map_location=device, weights_only=True)
         model.load_state_dict(state_dict)
-        model = model.to(device)
-        model.eval()
+        models.append(model.to(device).eval())
+        print(f'  Loaded {os.path.basename(weights_path)}')
 
-        # Predict in batches
-        with torch.no_grad():
-            for start in range(0, n_patches, batch_size):
-                end = min(start + batch_size, n_patches)
+    # Accumulators: weighted sum of probabilities, and sum of weights
+    ew = edge_weights(patch_size, use_distance_weights)
+    acc = np.zeros((num_classes, rows, cols), dtype=np.float32)
+    wsum = np.zeros((rows, cols), dtype=np.float32)
+    print(f'Accumulators: {acc.nbytes / 1e9 + wsum.nbytes / 1e9:.1f} GB')
 
-                # (batch, H, W, C) -> (batch, C, H, W) for PyTorch
-                batch = patches[start:end].transpose(0, 3, 1, 2)
-                batch_tensor = torch.from_numpy(batch.astype(np.float32)).to(device)
+    progress_path = os.path.join(patches_dir, 'progress.txt')
+    with open(progress_path, 'w') as progress_file, torch.no_grad():
+        for start in range(0, n_patches, batch_size):
+            end = min(start + batch_size, n_patches)
+            batch_origins = origins[start:end]
 
+            # Cut patches: (batch, C, H, W), zero-padded if the raster is smaller than a patch
+            batch = np.zeros((end - start, in_channels, patch_size, patch_size), dtype=np.float32)
+            extents = []
+            for j, (c0, r0) in enumerate(batch_origins):
+                block = stack[r0:r0 + patch_size, c0:c0 + patch_size]  # (h, w, C)
+                if idx is not None:
+                    block = block[..., idx]
+                h, w = block.shape[:2]
+                batch[j, :, :h, :w] = block.transpose(2, 0, 1)
+                extents.append((r0, c0, h, w))
+            batch_tensor = torch.from_numpy(batch).to(device)
+
+            # Average probabilities across models
+            probs = None
+            for model in models:
                 logits = model(batch_tensor)
+                p = corn_probabilities(logits) if use_ordinal else torch.softmax(logits, dim=1)
+                probs = p if probs is None else probs + p
+            probs = (probs / n_models).cpu().numpy()            # (batch, K, H, W)
 
-                if use_ordinal:
-                    probs = corn_probabilities(logits)          # (batch, K, H, W)
-                else:
-                    probs = torch.softmax(logits, dim=1)        # (batch, K, H, W)
+            # Weighted accumulation into the full raster
+            for j, (r0, c0, h, w) in enumerate(extents):
+                wt = ew[:h, :w]
+                acc[:, r0:r0 + h, c0:c0 + w] += probs[j, :, :h, :w] * wt
+                wsum[r0:r0 + h, c0:c0 + w] += wt
 
-                all_probs[start:end] += probs.cpu().numpy()
+            if (end % (batch_size * 10) == 0) or (end == n_patches):
+                msg = f'  Processed {end} / {n_patches} patches'
+                print(msg)
+                progress_file.write(msg + '\n')
+                progress_file.flush()
 
-                if (end % (batch_size * 10) == 0) or (end == n_patches):
-                    print(f'  Processed {end} / {n_patches} patches')
-
-        del model
+    del models, stack
+    if cuda_available:
         torch.cuda.empty_cache()
 
+    # Average, argmax, and write outputs a strip at a time
+    preds_path = os.path.join(patches_dir, f'{site}_map_preds.bin')
+    probs_path = os.path.join(patches_dir, f'{site}_map_probs.bin')
+    if not write_probs and os.path.exists(probs_path):
+        os.remove(probs_path)                                    # don't leave stale probabilities around
+    print(f'\nWriting predictions to {preds_path}...')
+    strip_rows = max(1, strip_cells // (cols * num_classes))
+    n_valid = 0
+    with open(preds_path, 'wb') as fpred, (open(probs_path, 'wb') if write_probs else open(os.devnull, 'wb')) as fprob:
+        for r in range(0, rows, strip_rows):
+            r1 = min(r + strip_rows, rows)
+            ok = (valid[r:r1] != 0) & (wsum[r:r1] > 0)
+            p = acc[:, r:r1] / np.where(wsum[r:r1] > 0, wsum[r:r1], 1)    # (K, h, cols)
+            pred = np.argmax(p, axis=0).astype(np.uint8)
+            pred[~ok] = 255
+            fpred.write(pred.tobytes())
+            n_valid += int(ok.sum())
+            if write_probs:
+                p = p.transpose(1, 2, 0)                         # (h, cols, K)
+                p[~ok] = np.nan
+                fprob.write(np.ascontiguousarray(p, dtype='<f4').tobytes())
 
-    del patches
-    import gc
-    gc.collect()                                            # clean up memory
-
-    # Average across models
-    all_probs /= n_models
-
-    # Save probabilities
-    probs_path = os.path.join(patches_dir, f'{site}_map_probs.npy')
-    print(f'\nSaving probabilities to {probs_path}...')
-    np.save(probs_path, all_probs)
-
-    # Also save hard predictions for quick inspection
-    predictions = np.argmax(all_probs, axis=1)                 # (n_patches, H, W)
-    preds_path = os.path.join(patches_dir, f'{site}_map_preds.npy')
-    np.save(preds_path, predictions)
-
-    print(f'Prediction complete: {n_patches} patches, {n_models} model(s)')
-
-    return probs_path
+    print(f'Prediction complete: {n_patches} patches, {n_models} model(s), {n_valid / 1e6:.1f} M valid cells')
+    return n_valid

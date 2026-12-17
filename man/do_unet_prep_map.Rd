@@ -12,12 +12,18 @@ do_unet_prep_map(model, clip = NULL)
 \item{clip}{Optional clip extent, vector of \code{xmin}, \code{xmax}, \code{ymin}, \code{ymax}}
 }
 \description{
-Tiles the full ortho extent (or a clipped region) into overlapping patches
-ready for GPU prediction. Reuses \code{unet_build_input_stack()} to ensure
-identical normalization to training. Saves numpy arrays, a patch-origin CSV,
-and a nodata mask for later assembly.
+Builds the normalized input stack for the full ortho extent (or a clipped
+region) and lays out a grid of overlapping patches for GPU prediction. Reuses
+\code{unet_build_input_stack()} to ensure identical normalization to training.
 }
 \details{
+To keep memory low, patches are not cut here. The stack is written once, a
+strip at a time, as a raw float32 array (\verb{<SITE>_map_stack.bin}, rows x cols
+x channels, C order), along with a uint8 valid mask (\verb{<SITE>_map_valid.bin},
+1 = valid), a patch-origin CSV, and \code{map_metadata.json}.
+\code{predict_unet_map.py} memory-maps these and cuts patches on the fly. Memory
+use is dominated by building the input stack, not by the patch overlap.
+
 Output goes to \verb{<site>/unet/<model>/map_patches/} (or
 \verb{map_patches_clip_<n>/} when clipped).
 }

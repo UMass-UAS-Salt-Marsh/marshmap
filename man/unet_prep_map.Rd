@@ -34,7 +34,7 @@ If NULL, tiles the full ortho extent.}
 \item{comment}{Optional slurmcollie comment}
 }
 \description{
-Tiles the full ortho extent (or a clipped region) into overlapping patches
-for wall-to-wall prediction. Patches are saved as numpy arrays alongside
-a CSV of spatial origins for later reassembly.
+Builds the normalized input stack for the full ortho extent (or a clipped
+region) for wall-to-wall prediction, and lays out the grid of overlapping
+patches. See \code{\link[=do_unet_prep_map]{do_unet_prep_map()}} for details.
 }
