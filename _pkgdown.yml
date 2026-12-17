@@ -21,6 +21,7 @@ reference:
   - fit
   - map
   - pretty_map
+  - map_rules
   - unet_prep_map
   - mosaic
   

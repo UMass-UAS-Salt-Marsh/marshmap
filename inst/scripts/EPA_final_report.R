@@ -62,4 +62,5 @@ map(1745, resources = list(walltime = '2:00:00', memory = 500))
 
 train('primary_ess', train = 'train_cosine_20', comment = 'all layers, cosine LR decay, 20 epochs', resources = list(walltime = '1:00:00'))
 
+map(1751, resources = list(walltime = '3:00:00', memory = 600))
 

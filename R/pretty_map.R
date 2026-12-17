@@ -299,7 +299,7 @@ pretty_map_find <- function(map, site) {
       tif <- map
       if(!grepl('\\.tif$', tif, ignore.case = TRUE))
          tif <- paste0(tif, '.tif')
-      if(!is.null(mdb) && !is.na(i <- match(basename(tif), rev(basename(mdb$result))))) {   # latest maps database entry for this file
+      if(!is.null(mdb) && !is.na(i <- match(sub('_rules\\.tif$', '.tif', basename(tif), ignore.case = TRUE), rev(basename(mdb$result))))) {   # latest maps database entry for this file
          i <- nrow(mdb) + 1 - i
          site <- if(is.null(site)) mdb$site[i] else site
          fitid <- mdb$fitid[i]
@@ -383,9 +383,11 @@ pretty_map_classes <- function(r, classes, fitid) {
    i <- match(tif_tab$value, tbl[[classes]])
    if(any(is.na(i)))
       stop('Classes ', paste(tif_tab$value[is.na(i)], collapse = ', '), ' are not in column ', classes, ' of classes.txt')
-   data.frame(value = tif_tab$value,
-              name = trimws(tbl[[paste0(classes, '_name')]][i]),
-              color = trimws(tbl[[paste0(classes, '_color')]][i]))
+   out <- data.frame(value = tif_tab$value,
+                     name = trimws(tbl[[paste0(classes, '_name')]][i]),
+                     color = trimws(tbl[[paste0(classes, '_color')]][i]))
+   attr(out, 'column') <- classes                                                  # classes.txt column used (for map_rules)
+   out
 }
 
 
