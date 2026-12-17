@@ -1,6 +1,7 @@
 # Map with a trained U-Net model (worker)
 
-Orchestrates the full mapping pipeline: prep patches, predict with GPU,
+Orchestrates the full mapping pipeline: prep the input stack, predict
+with GPU (cutting and averaging overlapping patches on the fly), and
 assemble into GeoTIFF. Called as a batch job by
 [`map()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/map.md)
 when the fit method is `'unet'`.

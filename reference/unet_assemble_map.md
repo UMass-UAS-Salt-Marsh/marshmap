@@ -1,26 +1,21 @@
 # Assemble U-Net map predictions into a georeferenced GeoTIFF
 
-Reads per-patch class probabilities, averages overlapping predictions,
-takes argmax, maps back to original class numbers, and writes a GeoTIFF
-with a color table matching the project classes.
+Reads the predicted classes written by `predict_unet_map.py`
+(overlapping patches already averaged, nodata masked), maps them back to
+original class numbers, and writes a GeoTIFF with a color table matching
+the project classes. Works a strip at a time, so memory use is small.
 
 ## Usage
 
 ``` r
-unet_assemble_map(
-  patches_dir,
-  output_file,
-  config,
-  write_probs = FALSE,
-  use_distance_weights = TRUE
-)
+unet_assemble_map(patches_dir, output_file, config, write_probs = FALSE)
 ```
 
 ## Arguments
 
 - patches_dir:
 
-  Directory with map patches, probabilities, origins, and metadata
+  Directory with map metadata and prediction outputs
 
 - output_file:
 
@@ -34,10 +29,3 @@ unet_assemble_map(
 
   If TRUE, also write per-class probability layers as a multi-band
   GeoTIFF alongside the classification
-
-- use_distance_weights:
-
-  If TRUE (default), weight pixel contributes by distance to the nearest
-  patch edge during averaging. This reduces visible tile artifacts at
-  patch boundaries. Set FALSE for uniform averaging (faster, but may
-  show seams with low overlap).

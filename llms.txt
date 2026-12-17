@@ -226,6 +226,8 @@ with `local = TRUE`.
   models
 - [`pretty_map()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/pretty_map.md)
   : Make a nice PNG map from a map result
+- [`map_rules()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/map_rules.md)
+  : Override a map with rule-based classes
 - [`unet_prep_map()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/unet_prep_map.md)
   : Prepare map patches for U-Net prediction
 - [`mosaic()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/mosaic.md)
