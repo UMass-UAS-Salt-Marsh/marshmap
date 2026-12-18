@@ -52,7 +52,7 @@ You can also make one when mapping, with <code>map(..., pretty_map = TRUE)</code
 <span>  site <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  file <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  size <span class="op">=</span> <span class="fl">6.5</span>,</span>
-<span>  dpi <span class="op">=</span> <span class="fl">200</span>,</span>
+<span>  dpi <span class="op">=</span> <span class="fl">300</span>,</span>
 <span>  classes <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  legend <span class="op">=</span> <span class="st">"auto"</span>,</span>
 <span>  inset <span class="op">=</span> <span class="st">"auto"</span>,</span>
@@ -93,8 +93,9 @@ is looked for in the site's maps directory.</p></dd>
 
 
 <dt id="arg-dpi">dpi<a class="anchor" aria-label="anchor" href="#arg-dpi"></a></dt>
-<dd><p>Resolution, pixels per inch. Default 200 is good for printing and PDFs; use
-~100 for web pages.</p></dd>
+<dd><p>Resolution, pixels per inch. Default 300 is good for printing, PDFs, and zooming
+in; use ~100 for small web images. The classes are drawn at the full resolution of the PNG
+(each PNG pixel is the nearest pixel of the map geoTIFF), so higher <code>dpi</code> shows more detail.</p></dd>
 
 
 <dt id="arg-classes">classes<a class="anchor" aria-label="anchor" href="#arg-classes"></a></dt>

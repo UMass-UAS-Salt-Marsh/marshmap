@@ -16,7 +16,7 @@ pretty_map(
   site = NULL,
   file = NULL,
   size = 6.5,
-  dpi = 200,
+  dpi = 300,
   classes = NULL,
   legend = "auto",
   inset = "auto",
@@ -57,8 +57,10 @@ pretty_map(
 
 - dpi:
 
-  Resolution, pixels per inch. Default 200 is good for printing and
-  PDFs; use ~100 for web pages.
+  Resolution, pixels per inch. Default 300 is good for printing, PDFs,
+  and zooming in; use ~100 for small web images. The classes are drawn
+  at the full resolution of the PNG (each PNG pixel is the nearest pixel
+  of the map geoTIFF), so higher `dpi` shows more detail.
 
 - classes:
 
