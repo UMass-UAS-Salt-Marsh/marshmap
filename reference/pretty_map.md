@@ -24,6 +24,7 @@ pretty_map(
   basemap = "Stadia.StamenTonerLite",
   inset_basemap = "Esri.WorldGrayCanvas",
   inset_extent = c(-71.5, -69.85, 41.2, 42.9),
+  erase = TRUE,
   footprint = NULL,
   footprint_color = "#404040",
   footprint_lwd = 4,
@@ -96,6 +97,16 @@ pretty_map(
 
   Extent of the inset map, `c(lon_min, lon_max, lat_min, lat_max)`. The
   default covers coastal Massachusetts.
+
+- erase:
+
+  Erase bad areas (such as beaches and surf) from the map. TRUE
+  (default) erases the polygons in `erase.gpkg` (or `erase.shp`) in the
+  site's shapefiles directory, if there is one; FALSE doesn't erase; or
+  give the path to a shapefile or GeoPackage. Use this to erase maps
+  made before the erase file existed; maps made since then by
+  [`map()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/map.md)
+  are already erased.
 
 - footprint:
 

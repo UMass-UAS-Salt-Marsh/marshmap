@@ -47,7 +47,13 @@ classes. Works a strip at a time, so memory use is small.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">unet_assemble_map</span><span class="op">(</span><span class="va">patches_dir</span>, <span class="va">output_file</span>, <span class="va">config</span>, write_probs <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">unet_assemble_map</span><span class="op">(</span></span>
+<span>  <span class="va">patches_dir</span>,</span>
+<span>  <span class="va">output_file</span>,</span>
+<span>  <span class="va">config</span>,</span>
+<span>  write_probs <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  erase <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -69,6 +75,11 @@ classes. Works a strip at a time, so memory use is small.</p>
 <dt id="arg-write-probs">write_probs<a class="anchor" aria-label="anchor" href="#arg-write-probs"></a></dt>
 <dd><p>If TRUE, also write per-class probability layers as a
 multi-band GeoTIFF alongside the classification</p></dd>
+
+
+<dt id="arg-erase">erase<a class="anchor" aria-label="anchor" href="#arg-erase"></a></dt>
+<dd><p>SpatVector of polygons to erase (set to nodata), or NULL. Probability layers
+aren't erased.</p></dd>
 
 </dl></div>
 

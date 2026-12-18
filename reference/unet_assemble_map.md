@@ -8,7 +8,13 @@ the project classes. Works a strip at a time, so memory use is small.
 ## Usage
 
 ``` r
-unet_assemble_map(patches_dir, output_file, config, write_probs = FALSE)
+unet_assemble_map(
+  patches_dir,
+  output_file,
+  config,
+  write_probs = FALSE,
+  erase = NULL
+)
 ```
 
 ## Arguments
@@ -29,3 +35,8 @@ unet_assemble_map(patches_dir, output_file, config, write_probs = FALSE)
 
   If TRUE, also write per-class probability layers as a multi-band
   GeoTIFF alongside the classification
+
+- erase:
+
+  SpatVector of polygons to erase (set to nodata), or NULL. Probability
+  layers aren't erased.

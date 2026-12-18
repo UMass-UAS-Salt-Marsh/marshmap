@@ -60,6 +60,7 @@ You can also make one when mapping, with <code>map(..., pretty_map = TRUE)</code
 <span>  basemap <span class="op">=</span> <span class="st">"Stadia.StamenTonerLite"</span>,</span>
 <span>  inset_basemap <span class="op">=</span> <span class="st">"Esri.WorldGrayCanvas"</span>,</span>
 <span>  inset_extent <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">71.5</span>, <span class="op">-</span><span class="fl">69.85</span>, <span class="fl">41.2</span>, <span class="fl">42.9</span><span class="op">)</span>,</span>
+<span>  erase <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  footprint <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  footprint_color <span class="op">=</span> <span class="st">"#404040"</span>,</span>
 <span>  footprint_lwd <span class="op">=</span> <span class="fl">4</span>,</span>
@@ -127,6 +128,14 @@ Default: the fit's <code>reclass</code>, or the best match (see Details).</p></d
 <dt id="arg-inset-extent">inset_extent<a class="anchor" aria-label="anchor" href="#arg-inset-extent"></a></dt>
 <dd><p>Extent of the inset map, <code>c(lon_min, lon_max, lat_min, lat_max)</code>. The
 default covers coastal Massachusetts.</p></dd>
+
+
+<dt id="arg-erase">erase<a class="anchor" aria-label="anchor" href="#arg-erase"></a></dt>
+<dd><p>Erase bad areas (such as beaches and surf) from the map. TRUE (default) erases
+the polygons in <code>erase.gpkg</code> (or <code>erase.shp</code>) in the site's shapefiles directory, if there
+is one; FALSE doesn't erase; or give the path to a shapefile or GeoPackage. Use this to
+erase maps made before the erase file existed; maps made since then by <code><a href="map.html">map()</a></code> are
+already erased.</p></dd>
 
 
 <dt id="arg-footprint">footprint<a class="anchor" aria-label="anchor" href="#arg-footprint"></a></dt>

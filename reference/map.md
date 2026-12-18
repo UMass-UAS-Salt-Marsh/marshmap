@@ -15,6 +15,7 @@ map(
   which = "all",
   write_probs = FALSE,
   use_distance_weights = TRUE,
+  erase = TRUE,
   pretty_map = FALSE,
   requirecuda = TRUE,
   resources = NULL,
@@ -68,6 +69,14 @@ map(
   distance to the nearest patch edge when averaging overlapping
   predictions, reducing visible tile seams. Set FALSE for uniform
   averaging. Ignored for RF/AdaBoost models.
+
+- erase:
+
+  Erase bad areas (such as beaches and surf) from the map. TRUE
+  (default) erases the polygons in `erase.gpkg` (or `erase.shp`) in the
+  site's shapefiles directory, if there is one; FALSE doesn't erase; or
+  give the path to a shapefile or GeoPackage. Erased areas are nodata in
+  the map.
 
 - pretty_map:
 

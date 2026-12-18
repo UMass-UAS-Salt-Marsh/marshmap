@@ -52,6 +52,7 @@ determined automatically from the fits database.</p>
 <span>  which <span class="op">=</span> <span class="st">"all"</span>,</span>
 <span>  write_probs <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  use_distance_weights <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  erase <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  pretty_map <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  requirecuda <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  resources <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -106,6 +107,13 @@ layers alongside the classification. Ignored for RF/AdaBoost models.</p></dd>
 patch contributions by distance to the nearest patch edge when averaging
 overlapping predictions, reducing visible tile seams. Set FALSE for
 uniform averaging. Ignored for RF/AdaBoost models.</p></dd>
+
+
+<dt id="arg-erase">erase<a class="anchor" aria-label="anchor" href="#arg-erase"></a></dt>
+<dd><p>Erase bad areas (such as beaches and surf) from the map. TRUE (default) erases
+the polygons in <code>erase.gpkg</code> (or <code>erase.shp</code>) in the site's shapefiles directory, if there
+is one; FALSE doesn't erase; or give the path to a shapefile or GeoPackage. Erased areas are
+nodata in the map.</p></dd>
 
 
 <dt id="arg-pretty-map">pretty_map<a class="anchor" aria-label="anchor" href="#arg-pretty-map"></a></dt>

@@ -8,7 +8,7 @@ afterwards.
 ## Usage
 
 ``` r
-run_pretty_map(opt, tif, site)
+run_pretty_map(opt, tif, site, erase = TRUE)
 ```
 
 ## Arguments
@@ -25,3 +25,9 @@ run_pretty_map(opt, tif, site)
 - site:
 
   Site code
+
+- erase:
+
+  Passed to
+  [`pretty_map()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/pretty_map.md),
+  unless `opt` includes `erase`

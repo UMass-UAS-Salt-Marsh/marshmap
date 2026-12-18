@@ -20,6 +20,7 @@ do_unet_map(
   use_distance_weights = TRUE,
   mapid = NULL,
   fitid = NULL,
+  erase = TRUE,
   pretty_map = FALSE,
   requirecuda = TRUE,
   rep = NULL
@@ -70,6 +71,12 @@ do_unet_map(
 - fitid:
 
   Fit database id (for reference / logging)
+
+- erase:
+
+  TRUE to erase polygons in the site's `erase.gpkg` (if any), FALSE for
+  none, or a path. See
+  [`map()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/map.md).
 
 - pretty_map:
 

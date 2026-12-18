@@ -13,6 +13,7 @@ do_map(
   clip,
   result,
   mapid,
+  erase = TRUE,
   pretty_map = FALSE,
   rep = NULL
 )
@@ -47,6 +48,12 @@ do_map(
 - mapid:
 
   Id in maps database
+
+- erase:
+
+  TRUE to erase polygons in the site's `erase.gpkg` (if any), FALSE for
+  none, or a path. See
+  [`map()`](https://umass-uas-salt-marsh.github.io/marshmap/reference/map.md).
 
 - pretty_map:
 

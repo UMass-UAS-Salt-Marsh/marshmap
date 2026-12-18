@@ -58,6 +58,7 @@ method is <code>'unet'</code>.</p>
 <span>  use_distance_weights <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  mapid <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  fitid <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  erase <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  pretty_map <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  requirecuda <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  rep <span class="op">=</span> <span class="cn">NULL</span></span>
@@ -108,6 +109,10 @@ Reduces visible tile seams. Set FALSE for uniform averaging.</p></dd>
 
 <dt id="arg-fitid">fitid<a class="anchor" aria-label="anchor" href="#arg-fitid"></a></dt>
 <dd><p>Fit database id (for reference / logging)</p></dd>
+
+
+<dt id="arg-erase">erase<a class="anchor" aria-label="anchor" href="#arg-erase"></a></dt>
+<dd><p>TRUE to erase polygons in the site's <code>erase.gpkg</code> (if any), FALSE for none, or a path. See <code><a href="map.html">map()</a></code>.</p></dd>
 
 
 <dt id="arg-pretty-map">pretty_map<a class="anchor" aria-label="anchor" href="#arg-pretty-map"></a></dt>
