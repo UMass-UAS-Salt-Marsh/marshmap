@@ -9,7 +9,7 @@ pretty_map(
   site = NULL,
   file = NULL,
   size = 6.5,
-  dpi = 300,
+  dpi = 600,
   classes = NULL,
   legend = "auto",
   inset = "auto",
@@ -23,7 +23,8 @@ pretty_map(
   buffer = 0.05,
   title = TRUE,
   subtitle = TRUE,
-  pointsize = 9
+  pointsize = 9,
+  antialias = 3
 )
 }
 \arguments{
@@ -37,7 +38,7 @@ is looked for in the site's maps directory.}
 \item{size}{Width of the map in inches (height follows the site's shape, up to 9 inches), or
 \code{c(width, height)}. Default is page width, 6.5 inches.}
 
-\item{dpi}{Resolution, pixels per inch. Default 300 is good for printing, PDFs, and zooming
+\item{dpi}{Resolution, pixels per inch. Default 600 is beautiful for printing, PDFs, and zooming
 in; use ~100 for small web images. The classes are drawn at the full resolution of the PNG
 (each PNG pixel is the nearest pixel of the map geoTIFF), so higher \code{dpi} shows more detail.}
 
@@ -73,6 +74,10 @@ character string, or FALSE for none}
 when the fit is known, a character string, or FALSE for none}
 
 \item{pointsize}{Base text size, points}
+
+\item{antialias}{Smooths class edges: each PNG pixel blends the colors of an \code{antialias} x
+\code{antialias} grid of map pixels within it. Use 1 for hard-edged pixels (one map pixel per
+PNG pixel).}
 }
 \value{
 Invisibly, the path to the PNG

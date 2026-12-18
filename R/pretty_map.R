@@ -26,7 +26,7 @@
 #' @param file Output PNG path. Default is the geoTIFF path with `.png`.
 #' @param size Width of the map in inches (height follows the site's shape, up to 9 inches), or
 #'    `c(width, height)`. Default is page width, 6.5 inches.
-#' @param dpi Resolution, pixels per inch. Default 300 is good for printing, PDFs, and zooming
+#' @param dpi Resolution, pixels per inch. Default 600 is beautiful for printing, PDFs, and zooming
 #'    in; use ~100 for small web images. The classes are drawn at the full resolution of the PNG
 #'    (each PNG pixel is the nearest pixel of the map geoTIFF), so higher `dpi` shows more detail.
 #' @param classes Column of `classes.txt` to use for class colors and names, e.g., `ICS_V5`.
@@ -48,6 +48,9 @@
 #' @param subtitle Smaller line under the title: TRUE for the model number (e.g., "model 1701")
 #'    when the fit is known, a character string, or FALSE for none
 #' @param pointsize Base text size, points
+#' @param antialias Smooths class edges: each PNG pixel blends the colors of an `antialias` x
+#'    `antialias` grid of map pixels within it. Use 1 for hard-edged pixels (one map pixel per
+#'    PNG pixel).
 #' @returns Invisibly, the path to the PNG
 #' @importFrom terra rast crop ext crs cats coltab as.array nlyr readStart readStop readValues rowFromY colFromX
 #' @importFrom sf st_read st_transform st_union st_bbox st_as_sfc st_centroid st_coordinates
@@ -57,12 +60,13 @@
 #' @export
 
 
-pretty_map <- function(map, site = NULL, file = NULL, size = 6.5, dpi = 300, classes = NULL,
+pretty_map <- function(map, site = NULL, file = NULL, size = 6.5, dpi = 600, classes = NULL,
                        legend = 'auto', inset = 'auto', scalebar = 'auto',
                        basemap = 'Stadia.StamenTonerLite', inset_basemap = 'Esri.WorldGrayCanvas',
                        inset_extent = c(-71.5, -69.85, 41.2, 42.9),
                        footprint = NULL, footprint_color = '#404040', footprint_lwd = 4,
-                       buffer = 0.05, title = TRUE, subtitle = TRUE, pointsize = 9) {
+                       buffer = 0.05, title = TRUE, subtitle = TRUE, pointsize = 9,
+                       antialias = 3) {
 
 
    # ----- Find the map, site, and fit -----
@@ -150,10 +154,8 @@ pretty_map <- function(map, site = NULL, file = NULL, size = 6.5, dpi = 300, cla
 
 
    # ----- Classes -----
-   v <- pretty_map_read(r, xlim, ylim, ncol = round(w * dpi), nrow = round(h * dpi))   # one value per PNG pixel
-   cols <- ct$color[match(v, ct$value)]
-   cols[is.na(cols)] <- 'transparent'
-   rasterImage(as.raster(matrix(cols, nrow = nrow(v))), xlim[1], ylim[1], xlim[2], ylim[2], interpolate = FALSE)
+   img <- pretty_map_render(r, ct, xlim, ylim, ncol = round(w * dpi), nrow = round(h * dpi), k = antialias)
+   rasterImage(as.raster(img), xlim[1], ylim[1], xlim[2], ylim[2], interpolate = FALSE)
 
 
    # ----- Footprint -----
@@ -385,43 +387,65 @@ pretty_map_classes <- function(r, classes, fitid) {
 }
 
 
-#' Read a map raster at output resolution for pretty_map
+#' Render a map raster at output resolution for pretty_map
 #'
-#' Each output pixel gets the value of the nearest cell of the full-resolution raster. Reads
-#' row by row from the native data (not overviews), so memory use is small even for huge maps.
+#' Each output pixel is the average color of a `k` x `k` grid of samples within it, each sample
+#' taken from the nearest cell of the full-resolution raster, with transparency for the share of
+#' samples that are outside the map. This anti-aliases class edges. Reads row by row from the
+#' native data (not overviews), so memory use is small even for huge maps.
 #'
 #' @param r Map raster
+#' @param ct Class table, with `value` and `color`
 #' @param xlim,ylim Output extent, map units
 #' @param ncol,nrow Output size, pixels
-#' @returns Numeric matrix of class values, `nrow` x `ncol`, NA outside the map
+#' @param k Samples per pixel in each direction (1 = no anti-aliasing)
+#' @returns Character matrix of colors, `nrow` x `ncol`
 #' @keywords internal
 
-pretty_map_read <- function(r, xlim, ylim, ncol, nrow) {
+pretty_map_render <- function(r, ct, xlim, ylim, ncol, nrow, k = 3) {
 
 
    r <- r[[1]]
-   xc <- xlim[1] + (seq_len(ncol) - 0.5) * diff(xlim) / ncol                    # output pixel centers
-   yc <- ylim[2] - (seq_len(nrow) - 0.5) * diff(ylim) / nrow
+   k <- max(1, round(k))
+   rgbm <- t(grDevices::col2rgb(ct$color))                                       # classes x 3
+   xc <- xlim[1] + (seq_len(ncol * k) - 0.5) * diff(xlim) / (ncol * k)          # sample centers
+   yc <- ylim[2] - (seq_len(nrow * k) - 0.5) * diff(ylim) / (nrow * k)
    cols <- terra::colFromX(r, xc)                                                # nearest source cells
    rows <- terra::rowFromY(r, yc)
-   v <- matrix(NA_real_, nrow, ncol)
+   out <- matrix('transparent', nrow, ncol)
    ok <- !is.na(cols)
    if(!any(ok) || all(is.na(rows)))
-      return(v)
+      return(out)
 
    c0 <- min(cols[ok])                                                           # read only the columns we need
    nc <- max(cols[ok]) - c0 + 1
+   grp <- rep(rep(seq_len(ncol), each = k), each = k)                            # output column of each sample in a k-row block
    terra::readStart(r)
    on.exit(terra::readStop(r))
    last <- NA
-   for(i in which(!is.na(rows))) {
-      if(!identical(rows[i], last)) {                                            # reuse the row if output is finer than the map
-         x <- terra::readValues(r, row = rows[i], nrows = 1, col = c0, ncols = nc)
-         last <- rows[i]
+   x <- NULL
+   for(i in seq_len(nrow)) {
+      smp <- matrix(NA_integer_, k, ncol * k)                                    # class index of each sample
+      for(j in seq_len(k)) {
+         rr <- rows[(i - 1) * k + j]
+         if(is.na(rr))
+            next
+         if(!identical(rr, last)) {                                              # reuse the row if samples are finer than the map
+            x <- terra::readValues(r, row = rr, nrows = 1, col = c0, ncols = nc)
+            last <- rr
+         }
+         smp[j, ok] <- match(x[cols[ok] - c0 + 1], ct$value)
       }
-      v[i, ok] <- x[cols[ok] - c0 + 1]
+      idx <- as.vector(smp)                                                      # column-major: k samples per sample column
+      valid <- !is.na(idx)
+      if(!any(valid))
+         next
+      s <- rowsum(rgbm[idx[valid], , drop = FALSE], grp[valid])                 # summed RGB per output pixel
+      g <- as.integer(rownames(s))
+      n <- tabulate(grp[valid], ncol)[g]
+      out[i, g] <- grDevices::rgb(s[, 1] / n, s[, 2] / n, s[, 3] / n, alpha = 255 * n / k ^ 2, maxColorValue = 255)
    }
-   v
+   out
 }
 
 
