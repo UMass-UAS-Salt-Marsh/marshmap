@@ -26,8 +26,9 @@
 #' @param file Output PNG path. Default is the geoTIFF path with `.png`.
 #' @param size Width of the map in inches (height follows the site's shape, up to 9 inches), or
 #'    `c(width, height)`. Default is page width, 6.5 inches.
-#' @param dpi Resolution, pixels per inch. Default 200 is good for printing and PDFs; use
-#'    ~100 for web pages.
+#' @param dpi Resolution, pixels per inch. Default 300 is good for printing, PDFs, and zooming
+#'    in; use ~100 for small web images. The classes are drawn at the full resolution of the PNG
+#'    (each PNG pixel is the nearest pixel of the map geoTIFF), so higher `dpi` shows more detail.
 #' @param classes Column of `classes.txt` to use for class colors and names, e.g., `ICS_V5`.
 #'    Default: the fit's `reclass`, or the best match (see Details).
 #' @param legend Legend position: `auto`, or a corner, e.g., `bottom left`
@@ -48,7 +49,7 @@
 #'    when the fit is known, a character string, or FALSE for none
 #' @param pointsize Base text size, points
 #' @returns Invisibly, the path to the PNG
-#' @importFrom terra rast crop ext crs cats coltab spatSample as.array as.matrix nlyr
+#' @importFrom terra rast crop ext crs cats coltab as.array nlyr readStart readStop readValues rowFromY colFromX
 #' @importFrom sf st_read st_transform st_union st_bbox st_as_sfc st_centroid st_coordinates
 #'    st_intersection st_area st_geometry st_sfc st_polygon st_crs st_buffer st_zm st_make_valid
 #' @importFrom grDevices rgb as.raster adjustcolor dev.off png col2rgb
@@ -56,7 +57,7 @@
 #' @export
 
 
-pretty_map <- function(map, site = NULL, file = NULL, size = 6.5, dpi = 200, classes = NULL,
+pretty_map <- function(map, site = NULL, file = NULL, size = 6.5, dpi = 300, classes = NULL,
                        legend = 'auto', inset = 'auto', scalebar = 'auto',
                        basemap = 'Stadia.StamenTonerLite', inset_basemap = 'Esri.WorldGrayCanvas',
                        inset_extent = c(-71.5, -69.85, 41.2, 42.9),
@@ -149,17 +150,10 @@ pretty_map <- function(map, site = NULL, file = NULL, size = 6.5, dpi = 200, cla
 
 
    # ----- Classes -----
-   rc <- terra::crop(r, terra::ext(xlim, ylim))
-   target <- ceiling(w * dpi) * ceiling(h * dpi) * 4                               # sample at ~2x output resolution
-   if(terra::ncell(rc) > target)
-      rc <- terra::spatSample(rc, size = target, method = 'regular', as.raster = TRUE)
-   v <- as.matrix(rc, wide = TRUE)
-   if(is.factor(v) || is.character(v))
-      v <- as.numeric(as.character(v))
+   v <- pretty_map_read(r, xlim, ylim, ncol = round(w * dpi), nrow = round(h * dpi))   # one value per PNG pixel
    cols <- ct$color[match(v, ct$value)]
    cols[is.na(cols)] <- 'transparent'
-   e <- as.vector(terra::ext(rc))
-   rasterImage(as.raster(matrix(cols, nrow = nrow(v))), e[1], e[3], e[2], e[4], interpolate = FALSE)
+   rasterImage(as.raster(matrix(cols, nrow = nrow(v))), xlim[1], ylim[1], xlim[2], ylim[2], interpolate = FALSE)
 
 
    # ----- Footprint -----
@@ -388,6 +382,46 @@ pretty_map_classes <- function(r, classes, fitid) {
                      color = trimws(tbl[[paste0(classes, '_color')]][i]))
    attr(out, 'column') <- classes                                                  # classes.txt column used (for map_rules)
    out
+}
+
+
+#' Read a map raster at output resolution for pretty_map
+#'
+#' Each output pixel gets the value of the nearest cell of the full-resolution raster. Reads
+#' row by row from the native data (not overviews), so memory use is small even for huge maps.
+#'
+#' @param r Map raster
+#' @param xlim,ylim Output extent, map units
+#' @param ncol,nrow Output size, pixels
+#' @returns Numeric matrix of class values, `nrow` x `ncol`, NA outside the map
+#' @keywords internal
+
+pretty_map_read <- function(r, xlim, ylim, ncol, nrow) {
+
+
+   r <- r[[1]]
+   xc <- xlim[1] + (seq_len(ncol) - 0.5) * diff(xlim) / ncol                    # output pixel centers
+   yc <- ylim[2] - (seq_len(nrow) - 0.5) * diff(ylim) / nrow
+   cols <- terra::colFromX(r, xc)                                                # nearest source cells
+   rows <- terra::rowFromY(r, yc)
+   v <- matrix(NA_real_, nrow, ncol)
+   ok <- !is.na(cols)
+   if(!any(ok) || all(is.na(rows)))
+      return(v)
+
+   c0 <- min(cols[ok])                                                           # read only the columns we need
+   nc <- max(cols[ok]) - c0 + 1
+   terra::readStart(r)
+   on.exit(terra::readStop(r))
+   last <- NA
+   for(i in which(!is.na(rows))) {
+      if(!identical(rows[i], last)) {                                            # reuse the row if output is finer than the map
+         x <- terra::readValues(r, row = rows[i], nrows = 1, col = c0, ncols = nc)
+         last <- rows[i]
+      }
+      v[i, ok] <- x[cols[ok] - c0 + 1]
+   }
+   v
 }
 
 

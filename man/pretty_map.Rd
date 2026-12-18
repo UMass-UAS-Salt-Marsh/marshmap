@@ -9,7 +9,7 @@ pretty_map(
   site = NULL,
   file = NULL,
   size = 6.5,
-  dpi = 200,
+  dpi = 300,
   classes = NULL,
   legend = "auto",
   inset = "auto",
@@ -37,8 +37,9 @@ is looked for in the site's maps directory.}
 \item{size}{Width of the map in inches (height follows the site's shape, up to 9 inches), or
 \code{c(width, height)}. Default is page width, 6.5 inches.}
 
-\item{dpi}{Resolution, pixels per inch. Default 200 is good for printing and PDFs; use
-~100 for web pages.}
+\item{dpi}{Resolution, pixels per inch. Default 300 is good for printing, PDFs, and zooming
+in; use ~100 for small web images. The classes are drawn at the full resolution of the PNG
+(each PNG pixel is the nearest pixel of the map geoTIFF), so higher \code{dpi} shows more detail.}
 
 \item{classes}{Column of \code{classes.txt} to use for class colors and names, e.g., \code{ICS_V5}.
 Default: the fit's \code{reclass}, or the best match (see Details).}

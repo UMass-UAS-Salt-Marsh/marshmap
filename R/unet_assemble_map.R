@@ -99,8 +99,7 @@ makeNiceTif(source = vrt_file, destination = output_file, overwrite = TRUE,
             overviewResample = 'nearest', stats = FALSE, vat = TRUE)
 addVat(output_file, attributes = vat)
 
-unlink(f0)                                                                  # delete temp file
-unlink(paste0(f0, '*'))                                                     # and any sidecars
+unlink(Sys.glob(sub('\\.tif$', '.*', f0)))                                 # delete temp file, its .vrt, and any sidecars
 
 
 # ----- Optional probability layers -----

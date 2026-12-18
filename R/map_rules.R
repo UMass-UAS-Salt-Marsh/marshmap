@@ -151,7 +151,7 @@ map_rules <- function(map, rules, layers, site = NULL, classes = NULL, file = NU
    vrt <- addColorTable(f0, table = vat2)
    makeNiceTif(source = vrt, destination = file, overwrite = TRUE, overviewResample = 'nearest', stats = FALSE, vat = TRUE)
    addVat(file, attributes = data.frame(value = vat$value, subclass = vat$value, name = vat$name, color = vat$color))
-   unlink(paste0(f0, '*'))
+   unlink(Sys.glob(sub('\\.tif$', '.*', f0)))                                   # temp file, its .vrt, and sidecars
 
 
    # ----- Record -----

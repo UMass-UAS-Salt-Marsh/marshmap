@@ -85,17 +85,22 @@ gather('wel', drone = FALSE, drop_errors = TRUE, make_water = TRUE, delete_bad_c
 train('primary_peg', train = 'train_cosine_20', comment = 'all layers, cosine LR decay, 20 epochs', resources = list(walltime = '1:00:00'))
 train('primary_wes', train = 'train_cosine_20', comment = 'all layers, cosine LR decay, 20 epochs', resources = list(walltime = '1:00:00'))
 
-
+map(1752, pretty_map = TRUE)
+map(1753, pretty_map = TRUE)
 
 unet_prep('primary_rr', save_gis = TRUE)
+
 unet_prep('primary_wel', save_gis = TRUE)
 
 ### here ###
+
 
 
 train('primary_rr', train = 'train_cosine_20', comment = 'all layers, cosine LR decay, 20 epochs', resources = list(walltime = '1:00:00'))
 train('primary_wel', train = 'train_cosine_20', comment = 'all layers, cosine LR decay, 20 epochs', resources = list(walltime = '1:00:00'))
 
 
-map(..., pretty_map = TRUE)
+
+map(1754, pretty_map = TRUE)
+map(1755, pretty_map = TRUE)
 
