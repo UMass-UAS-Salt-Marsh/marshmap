@@ -16,7 +16,7 @@ pretty_map(
   site = NULL,
   file = NULL,
   size = 6.5,
-  dpi = 300,
+  dpi = 600,
   classes = NULL,
   legend = "auto",
   inset = "auto",
@@ -30,7 +30,8 @@ pretty_map(
   buffer = 0.05,
   title = TRUE,
   subtitle = TRUE,
-  pointsize = 9
+  pointsize = 9,
+  antialias = 3
 )
 ```
 
@@ -57,10 +58,10 @@ pretty_map(
 
 - dpi:
 
-  Resolution, pixels per inch. Default 300 is good for printing, PDFs,
-  and zooming in; use ~100 for small web images. The classes are drawn
-  at the full resolution of the PNG (each PNG pixel is the nearest pixel
-  of the map geoTIFF), so higher `dpi` shows more detail.
+  Resolution, pixels per inch. Default 600 is beautiful for printing,
+  PDFs, and zooming in; use ~100 for small web images. The classes are
+  drawn at the full resolution of the PNG (each PNG pixel is the nearest
+  pixel of the map geoTIFF), so higher `dpi` shows more detail.
 
 - classes:
 
@@ -127,6 +128,12 @@ pretty_map(
 - pointsize:
 
   Base text size, points
+
+- antialias:
+
+  Smooths class edges: each PNG pixel blends the colors of an
+  `antialias` x `antialias` grid of map pixels within it. Use 1 for
+  hard-edged pixels (one map pixel per PNG pixel).
 
 ## Value
 
