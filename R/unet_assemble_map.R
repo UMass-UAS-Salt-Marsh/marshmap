@@ -10,12 +10,14 @@
 #' @param config Config list (from prep yaml, with `classes` and `site`)
 #' @param write_probs If TRUE, also write per-class probability layers as a
 #'   multi-band GeoTIFF alongside the classification
-#' @importFrom terra rast writeStart writeValues writeStop
+#' @param erase SpatVector of polygons to erase (set to nodata), or NULL. Probability layers
+#'   aren't erased.
+#' @importFrom terra rast writeStart writeValues writeStop rasterize project crs readStart readStop readValues
 #' @importFrom rasterPrep addColorTable makeNiceTif addVat
 #' @keywords internal
 
 
-unet_assemble_map <- function(patches_dir, output_file, config, write_probs = FALSE) {
+unet_assemble_map <- function(patches_dir, output_file, config, write_probs = FALSE, erase = NULL) {
    
    
    STRIP_CELLS <- 5e7                                                          # cells per strip (x classes for probabilities)
@@ -53,6 +55,13 @@ unet_assemble_map <- function(patches_dir, output_file, config, write_probs = FA
    n_valid <- 0
    seen <- rep(FALSE, n_classes)
    
+   if(!is.null(erase)) {                                                       # rasterize erase polygons to the map grid (on disk if large)
+      erase_rast <- rasterize(project(erase, crs(template)), template, background = 0,
+                              filename = paste0(tempfile(), '.tif'), datatype = 'INT1U')
+      readStart(erase_rast)
+      on.exit(try(readStop(erase_rast), silent = TRUE), add = TRUE)
+   }
+   
    con <- file(preds_file, 'rb')
    on.exit(try(close(con), silent = TRUE), add = TRUE)
    result_rast <- rast(template)
@@ -61,6 +70,8 @@ unet_assemble_map <- function(patches_dir, output_file, config, write_probs = FA
       nr <- min(strip_rows, n_rows - r + 1)
       v <- readBin(con, 'integer', n = nr * n_cols, size = 1, signed = FALSE)
       out <- lookup[v + 1]
+      if(!is.null(erase))
+         out[readValues(erase_rast, row = r, nrows = nr) == 1] <- NA
       n_valid <- n_valid + sum(!is.na(out))
       seen <- seen | (seq_len(n_classes) - 1) %in% v
       writeValues(result_rast, out, r, nr)

@@ -38,6 +38,11 @@
 #' @param inset_basemap Tile provider for the inset map
 #' @param inset_extent Extent of the inset map, `c(lon_min, lon_max, lat_min, lat_max)`. The
 #'    default covers coastal Massachusetts.
+#' @param erase Erase bad areas (such as beaches and surf) from the map. TRUE (default) erases
+#'    the polygons in `erase.gpkg` (or `erase.shp`) in the site's shapefiles directory, if there
+#'    is one; FALSE doesn't erase; or give the path to a shapefile or GeoPackage. Use this to
+#'    erase maps made before the erase file existed; maps made since then by [map()] are
+#'    already erased.
 #' @param footprint Path to a footprint shapefile or GeoPackage. Default is
 #'    `<SITE>_footprint.gpkg` (or `.shp`) in the site's shapefiles directory. Use FALSE for none.
 #' @param footprint_color Color of the footprint outline
@@ -64,7 +69,7 @@ pretty_map <- function(map, site = NULL, file = NULL, size = 6.5, dpi = 600, cla
                        legend = 'auto', inset = 'auto', scalebar = 'auto',
                        basemap = 'Stadia.StamenTonerLite', inset_basemap = 'Esri.WorldGrayCanvas',
                        inset_extent = c(-71.5, -69.85, 41.2, 42.9),
-                       footprint = NULL, footprint_color = '#404040', footprint_lwd = 4,
+                       erase = TRUE, footprint = NULL, footprint_color = '#404040', footprint_lwd = 4,
                        buffer = 0.05, title = TRUE, subtitle = TRUE, pointsize = 9,
                        antialias = 3) {
 
@@ -155,6 +160,11 @@ pretty_map <- function(map, site = NULL, file = NULL, size = 6.5, dpi = 600, cla
 
    # ----- Classes -----
    img <- pretty_map_render(r, ct, xlim, ylim, ncol = round(w * dpi), nrow = round(h * dpi), k = antialias)
+   if(!is.null(ev <- get_erase(erase, m$site, terra::crs(r)))) {                  # erase bad areas, at PNG resolution
+      g <- terra::rast(nrows = nrow(img), ncols = ncol(img), xmin = xlim[1], xmax = xlim[2],
+                       ymin = ylim[1], ymax = ylim[2], crs = terra::crs(r))
+      img[terra::as.matrix(terra::rasterize(ev, g, background = 0), wide = TRUE) == 1] <- 'transparent'
+   }
    rasterImage(as.raster(img), xlim[1], ylim[1], xlim[2], ylim[2], interpolate = FALSE)
 
 
@@ -630,14 +640,16 @@ pretty_map_overlap <- function(b, fp, crs) {
 #' @param opt FALSE, TRUE, or a list of arguments to [pretty_map()]
 #' @param tif Path to the map geoTIFF
 #' @param site Site code
+#' @param erase Passed to [pretty_map()], unless `opt` includes `erase`
 #' @keywords internal
 
-run_pretty_map <- function(opt, tif, site) {
+run_pretty_map <- function(opt, tif, site, erase = TRUE) {
 
 
    if(isFALSE(opt) || is.null(opt))
       return(invisible())
-   args <- c(list(map = tif, site = site), if(is.list(opt)) opt)
+   args <- c(list(map = tif, site = site, erase = erase), if(is.list(opt)) opt)
+   args <- args[!duplicated(names(args), fromLast = TRUE)]                       # opt's erase, if any, wins
    tryCatch(do.call(pretty_map, args),
             error = function(e) warning('pretty_map failed: ', conditionMessage(e), '. You can run pretty_map(\'', tif, '\') later.'))
    invisible()

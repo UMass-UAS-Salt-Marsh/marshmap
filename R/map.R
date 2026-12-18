@@ -35,6 +35,10 @@
 #'   patch contributions by distance to the nearest patch edge when averaging
 #'   overlapping predictions, reducing visible tile seams. Set FALSE for
 #'   uniform averaging. Ignored for RF/AdaBoost models.
+#' @param erase Erase bad areas (such as beaches and surf) from the map. TRUE (default) erases
+#'    the polygons in `erase.gpkg` (or `erase.shp`) in the site's shapefiles directory, if there
+#'    is one; FALSE doesn't erase; or give the path to a shapefile or GeoPackage. Erased areas are
+#'    nodata in the map.
 #' @param pretty_map If TRUE, also make a PNG map for reports with [pretty_map()]. May also be a
 #'    list of arguments to `pretty_map`, e.g., `list(size = 4, legend = 'top left')`.
 #' @param requirecuda If TRUE (default), abort immediately if CUDA is not available rather than
@@ -55,7 +59,7 @@
 
 map <- function(fit, site = NULL, clip = NULL, result = NULL,
                 which = 'all', write_probs = FALSE, use_distance_weights = TRUE,
-                pretty_map = FALSE, requirecuda = TRUE,
+                erase = TRUE, pretty_map = FALSE, requirecuda = TRUE,
                 resources = NULL, local = FALSE, trap = FALSE, comment = NULL) {
 
    
@@ -220,6 +224,7 @@ map <- function(fit, site = NULL, clip = NULL, result = NULL,
                              write_probs = write_probs,
                              use_distance_weights = use_distance_weights,
                              fitid = fitid,
+                             erase = erase,
                              pretty_map = pretty_map,
                              requirecuda = requirecuda,
                              mapid = the$mdb$mapid[i]),
@@ -230,7 +235,7 @@ map <- function(fit, site = NULL, clip = NULL, result = NULL,
       launch('do_map',
              moreargs = list(site = site, fitid = fitid, fitfile = fitfile,
                              clip = clip, result = result, mapid = the$mdb$mapid[i],
-                             pretty_map = pretty_map),
+                             erase = erase, pretty_map = pretty_map),
              finish = 'map_finish', callerid = the$mdb$mapid[i],
              local = local, trap = trap, resources = resources, comment = comment)
    }

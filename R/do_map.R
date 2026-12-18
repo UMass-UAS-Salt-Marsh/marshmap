@@ -23,15 +23,16 @@
 #' @param clip Optional clip, vector of `xmin`, `xmax`, `ymin`, `ymax`
 #' @param result Result file name
 #' @param mapid Id in maps database
+#' @param erase TRUE to erase polygons in the site's `erase.gpkg` (if any), FALSE for none, or a path. See [map()].
 #' @param pretty_map If TRUE or a list of arguments, also make a PNG with [pretty_map()]
 #' @param rep Throwaway argument to make `slurmcollie` happy
-#' @importFrom terra ext predict levels writeRaster values
+#' @importFrom terra ext predict levels writeRaster values mask crs
 #' @importFrom rasterPrep addColorTable makeNiceTif addVat
 #' @importFrom lubridate as.duration seconds
 #' @export
 
 
-do_map <- function(site, fitid, fitfile, clip, result, mapid, pretty_map = FALSE, rep = NULL) {
+do_map <- function(site, fitid, fitfile, clip, result, mapid, erase = TRUE, pretty_map = FALSE, rep = NULL) {
    
    
    if(!dir.exists(dirname(result)))                                           # make sure result directory exists
@@ -73,6 +74,9 @@ do_map <- function(site, fitid, fitfile, clip, result, mapid, pretty_map = FALSE
    pred <- terra::predict(rasters, model, cpkgs = model$method, 
                           cores = 1, na.rm = TRUE)                            # prediction for the model. 1 core seems optimal here.
    
+   if(!is.null(ev <- get_erase(erase, site, crs(pred))))                      # erase bad areas (beaches, etc.)
+      pred <- mask(pred, ev, inverse = TRUE)
+   
    writeRaster(pred, f0, overwrite = TRUE, datatype = 'INT1U', progress = 1, 
                memfrac = 0.8)                                                 # save the preliminary prediction as a geoTIFF
    
@@ -106,7 +110,7 @@ do_map <- function(site, fitid, fitfile, clip, result, mapid, pretty_map = FALSE
                         paste0('zz_', mapid, '_map.RDS')))
    
    
-   run_pretty_map(pretty_map, f, site)                                         # optional PNG map
+   run_pretty_map(pretty_map, f, site, erase)                                         # optional PNG map
 
    message('do_map is finished; results writen to ', f)
 }

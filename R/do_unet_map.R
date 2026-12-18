@@ -17,6 +17,7 @@
 #'    Reduces visible tile seams. Set FALSE for uniform averaging.
 #' @param mapid Map database id
 #' @param fitid Fit database id (for reference / logging)
+#' @param erase TRUE to erase polygons in the site's `erase.gpkg` (if any), FALSE for none, or a path. See [map()].
 #' @param pretty_map If TRUE or a list of arguments, also make a PNG with [pretty_map()]
 #' @param requirecuda If TRUE (default), abort immediately if CUDA is not available rather than
 #'    silently falling back to CPU. Set to FALSE only for testing without a GPU.
@@ -30,7 +31,7 @@
 do_unet_map <- function(model, site, fit_result = 'fit01', result,
                         which = 'all', clip = NULL,
                         write_probs = FALSE, use_distance_weights = TRUE,
-                        mapid = NULL, fitid = NULL, pretty_map = FALSE,
+                        mapid = NULL, fitid = NULL, erase = TRUE, pretty_map = FALSE,
                         requirecuda = TRUE, rep = NULL) {
 
    
@@ -141,7 +142,8 @@ do_unet_map <- function(model, site, fit_result = 'fit01', result,
       patches_dir = patches_dir,
       output_file = output_file,
       config = config,
-      write_probs = write_probs
+      write_probs = write_probs,
+      erase = get_erase(erase, site, NULL)
    )
 
 
@@ -152,7 +154,7 @@ do_unet_map <- function(model, site, fit_result = 'fit01', result,
    }
 
 
-   run_pretty_map(pretty_map, output_file, site)                               # optional PNG map
+   run_pretty_map(pretty_map, output_file, site, erase)                               # optional PNG map
 
 
    message('\n=== Mapping complete ===')
