@@ -84,6 +84,26 @@ def edge_weights(patch_size, use_distance_weights):
     return np.minimum.outer(ramp, ramp).astype(np.float32)
 
 
+def forward_with_retry(model, batch_tensor, start, n_retries=2):
+    """Run model(batch_tensor), retrying on intermittent cuDNN failures
+
+    CUDNN_STATUS_EXECUTION_FAILED shows up occasionally on the cluster GPUs and doesn't recur on
+    rerun. On a cuDNN error, free cached GPU memory and retry the batch; the last retry runs with
+    cuDNN disabled (native PyTorch kernels: slower, but sidesteps cuDNN). Other errors are raised.
+    """
+    for attempt in range(n_retries + 1):
+        try:
+            with torch.backends.cudnn.flags(enabled=(attempt < n_retries)):
+                return model(batch_tensor)
+        except RuntimeError as e:
+            if 'cudnn' not in str(e).lower() or attempt == n_retries:
+                raise
+            print(f'  cuDNN error at patch {start} (attempt {attempt + 1}): {e}')
+            print('  Retrying' + (' with cuDNN disabled' if attempt + 1 == n_retries else '') + '...')
+            torch.cuda.synchronize()
+            torch.cuda.empty_cache()
+
+
 def predict_unet_map(patches_dir, model_weights, config_path, batch_size=64, requirecuda=True,
                      use_distance_weights=True, write_probs=False, strip_cells=50_000_000):
     """
@@ -218,7 +238,7 @@ def predict_unet_map(patches_dir, model_weights, config_path, batch_size=64, req
             # Average probabilities across models
             probs = None
             for model in models:
-                logits = model(batch_tensor)
+                logits = forward_with_retry(model, batch_tensor, start)
                 p = corn_probabilities(logits) if use_ordinal else torch.softmax(logits, dim=1)
                 probs = p if probs is None else probs + p
             probs = (probs / n_models).cpu().numpy()            # (batch, K, H, W)

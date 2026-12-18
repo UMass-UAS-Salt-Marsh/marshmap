@@ -94,13 +94,6 @@ unet_prep('primary_wel', save_gis = TRUE)
 
 
 
-train('primary_rr', train = 'train_cosine_20', comment = 'all layers, cosine LR decay, 20 epochs', resources = list(walltime = '1:00:00'))
-train('primary_wel', train = 'train_cosine_20', comment = 'all layers, cosine LR decay, 20 epochs', resources = list(walltime = '1:00:00'))
-
-
-### here ###
-
-
 
 
 
@@ -108,8 +101,17 @@ pretty_map(9105, legend = 'top right', scalebar = 'bottom right')
 pretty_map(9106)
 pretty_map(9107)
 
-map(1754, pretty_map = TRUE)
-map(1755, pretty_map = TRUE)
+
+
+train('primary_rr', train = 'train_cosine_20', comment = 'all layers, cosine LR decay, 20 epochs', resources = list(walltime = '1:00:00'))
+train('primary_wel', train = 'train_cosine_20', comment = 'all layers, cosine LR decay, 20 epochs', resources = list(walltime = '1:00:00'))
+
+### here ###
+
+
+
+map(1756, pretty_map = TRUE)
+map(1757, pretty_map = TRUE)
 
 
 
