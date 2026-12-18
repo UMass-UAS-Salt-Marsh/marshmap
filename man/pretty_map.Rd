@@ -17,6 +17,7 @@ pretty_map(
   basemap = "Stadia.StamenTonerLite",
   inset_basemap = "Esri.WorldGrayCanvas",
   inset_extent = c(-71.5, -69.85, 41.2, 42.9),
+  erase = TRUE,
   footprint = NULL,
   footprint_color = "#404040",
   footprint_lwd = 4,
@@ -57,6 +58,12 @@ Default: the fit's \code{reclass}, or the best match (see Details).}
 
 \item{inset_extent}{Extent of the inset map, \code{c(lon_min, lon_max, lat_min, lat_max)}. The
 default covers coastal Massachusetts.}
+
+\item{erase}{Erase bad areas (such as beaches and surf) from the map. TRUE (default) erases
+the polygons in \code{erase.gpkg} (or \code{erase.shp}) in the site's shapefiles directory, if there
+is one; FALSE doesn't erase; or give the path to a shapefile or GeoPackage. Use this to
+erase maps made before the erase file existed; maps made since then by \code{\link[=map]{map()}} are
+already erased.}
 
 \item{footprint}{Path to a footprint shapefile or GeoPackage. Default is
 \verb{<SITE>_footprint.gpkg} (or \code{.shp}) in the site's shapefiles directory. Use FALSE for none.}

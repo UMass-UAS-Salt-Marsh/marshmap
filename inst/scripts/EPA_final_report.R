@@ -115,3 +115,12 @@ map(1757, pretty_map = TRUE)
 
 
 
+
+
+
+pretty_map(9105, footprint_color = NA)
+# pretty_map(9106, footprint_color = NA)
+pretty_map(9107, footprint_color = NA)
+pretty_map(9109, footprint_color = NA)
+pretty_map(9110, footprint_color = NA)
+

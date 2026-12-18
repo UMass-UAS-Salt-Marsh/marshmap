@@ -4,7 +4,7 @@
 \alias{run_pretty_map}
 \title{Make a pretty map at the end of a map run, if requested}
 \usage{
-run_pretty_map(opt, tif, site)
+run_pretty_map(opt, tif, site, erase = TRUE)
 }
 \arguments{
 \item{opt}{FALSE, TRUE, or a list of arguments to \code{\link[=pretty_map]{pretty_map()}}}
@@ -12,6 +12,8 @@ run_pretty_map(opt, tif, site)
 \item{tif}{Path to the map geoTIFF}
 
 \item{site}{Site code}
+
+\item{erase}{Passed to \code{\link[=pretty_map]{pretty_map()}}, unless \code{opt} includes \code{erase}}
 }
 \description{
 Errors (e.g., no internet for basemap tiles on a compute node) become warnings, so they

@@ -4,7 +4,13 @@
 \alias{unet_assemble_map}
 \title{Assemble U-Net map predictions into a georeferenced GeoTIFF}
 \usage{
-unet_assemble_map(patches_dir, output_file, config, write_probs = FALSE)
+unet_assemble_map(
+  patches_dir,
+  output_file,
+  config,
+  write_probs = FALSE,
+  erase = NULL
+)
 }
 \arguments{
 \item{patches_dir}{Directory with map metadata and prediction outputs}
@@ -15,6 +21,9 @@ unet_assemble_map(patches_dir, output_file, config, write_probs = FALSE)
 
 \item{write_probs}{If TRUE, also write per-class probability layers as a
 multi-band GeoTIFF alongside the classification}
+
+\item{erase}{SpatVector of polygons to erase (set to nodata), or NULL. Probability layers
+aren't erased.}
 }
 \description{
 Reads the predicted classes written by \code{predict_unet_map.py} (overlapping

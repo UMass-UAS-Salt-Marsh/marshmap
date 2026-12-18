@@ -11,6 +11,7 @@ do_map(
   clip,
   result,
   mapid,
+  erase = TRUE,
   pretty_map = FALSE,
   rep = NULL
 )
@@ -31,6 +32,8 @@ required.}
 \item{result}{Result file name}
 
 \item{mapid}{Id in maps database}
+
+\item{erase}{TRUE to erase polygons in the site's \code{erase.gpkg} (if any), FALSE for none, or a path. See \code{\link[=map]{map()}}.}
 
 \item{pretty_map}{If TRUE or a list of arguments, also make a PNG with \code{\link[=pretty_map]{pretty_map()}}}
 

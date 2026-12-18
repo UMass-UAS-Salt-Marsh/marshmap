@@ -12,6 +12,7 @@ map(
   which = "all",
   write_probs = FALSE,
   use_distance_weights = TRUE,
+  erase = TRUE,
   pretty_map = FALSE,
   requirecuda = TRUE,
   resources = NULL,
@@ -49,6 +50,11 @@ layers alongside the classification. Ignored for RF/AdaBoost models.}
 patch contributions by distance to the nearest patch edge when averaging
 overlapping predictions, reducing visible tile seams. Set FALSE for
 uniform averaging. Ignored for RF/AdaBoost models.}
+
+\item{erase}{Erase bad areas (such as beaches and surf) from the map. TRUE (default) erases
+the polygons in \code{erase.gpkg} (or \code{erase.shp}) in the site's shapefiles directory, if there
+is one; FALSE doesn't erase; or give the path to a shapefile or GeoPackage. Erased areas are
+nodata in the map.}
 
 \item{pretty_map}{If TRUE, also make a PNG map for reports with \code{\link[=pretty_map]{pretty_map()}}. May also be a
 list of arguments to \code{pretty_map}, e.g., \code{list(size = 4, legend = 'top left')}.}
